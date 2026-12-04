@@ -1,0 +1,53 @@
+<header class="navbar">
+  <div class="container navbar-inner">
+    <a href="/" class="brand">
+      <img src="/images/logo.svg" alt="ScholarHub Logo" />
+      <span>ScholarHub</span>
+    </a>
+
+    <button type="button" class="nav-toggle" id="navToggleBtn" aria-label="Toggle Navigation">
+      Menu
+    </button>
+
+    <div class="navbar-collapse" id="navbarCollapse" style="display:flex;align-items:center;justify-content:space-between;flex:1;gap:1rem;">
+      <nav class="nav-links">
+        <a href="/" class="nav-link <%= currentPath === '/' ? 'active' : '' %>">Home</a>
+        <a href="/opportunities?type=Scholarship" class="nav-link <%= currentPath.startsWith('/opportunities') ? 'active' : '' %>">Scholarships</a>
+        <a href="/opportunities" class="nav-link">Opportunities</a>
+        <a href="/community" class="nav-link <%= currentPath.startsWith('/community') ? 'active' : '' %>">Community</a>
+        <a href="/about" class="nav-link <%= currentPath === '/about' ? 'active' : '' %>">About</a>
+      </nav>
+
+      <div class="nav-actions">
+        <% if (isAuthenticated && currentUser) { %>
+          <a href="/dashboard" class="nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>">Dashboard</a>
+          <a href="/profile" class="nav-link <%= currentPath === '/profile' ? 'active' : '' %>">Profile</a>
+          <a href="/saved" class="nav-link <%= currentPath.startsWith('/saved') ? 'active' : '' %>">Saved</a>
+          <a href="/applications" class="nav-link <%= currentPath.startsWith('/applications') ? 'active' : '' %>">Tracker</a>
+          <a href="/chat" class="nav-link <%= currentPath.startsWith('/chat') ? 'active' : '' %>">
+            Chat
+            <% if (unreadMessagesCount > 0) { %>
+              <span class="nav-badge"><%= unreadMessagesCount %></span>
+            <% } %>
+          </a>
+          <a href="/notifications" class="nav-link <%= currentPath.startsWith('/notifications') ? 'active' : '' %>">
+            Notifications
+            <% if (unreadNotificationsCount > 0) { %>
+              <span class="nav-badge"><%= unreadNotificationsCount %></span>
+            <% } %>
+          </a>
+          <% if (currentUser.role === 'admin') { %>
+            <a href="/admin" class="nav-link <%= currentPath.startsWith('/admin') ? 'active' : '' %>">Admin</a>
+          <% } %>
+          <form action="/logout" method="POST" style="margin:0;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+          </form>
+        <% } else { %>
+          <a href="/login" class="btn btn-secondary btn-sm">Login</a>
+          <a href="/register" class="btn btn-primary btn-sm">Register</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</header>

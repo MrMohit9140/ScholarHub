@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: scholarhub-web
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: ENABLE_INLINE_CRON
+        value: "false"
+      - key: MONGO_URI
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+
+  - type: worker
+    name: scholarhub-worker
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: npm run worker
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: DISCOVERY_INTERVAL_CRON
+        value: "0 */6 * * *"
+      - key: DEADLINE_CHECK_CRON
+        value: "0 8 * * *"

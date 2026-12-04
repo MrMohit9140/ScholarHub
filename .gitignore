@@ -1,7 +1,30 @@
-
+# Dependencies
 node_modules/
+
+# Environment & secrets
 .env
-.env.*
-!.env.example
-.DS_Store
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Logs & runtime
+logs/
+*.log
 npm-debug.log*
+.pids/
+
+# Local MongoDB / test data
+.mongodb-data/
+tmp/
+temp/
+
+# Private / user uploads (preserve .gitkeep)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

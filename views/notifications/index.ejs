@@ -1,0 +1,79 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;">Notifications</h1>
+    <p class="muted" style="margin:0.25rem 0 0;">Scholarship matches, deadline alerts, and chat updates.</p>
+  </div>
+  <div class="row-wrap">
+    <a href="/notifications" class="btn btn-sm <%= filter === 'all' ? 'btn-primary' : 'btn-secondary' %>">All</a>
+    <a href="/notifications?filter=unread" class="btn btn-sm <%= filter === 'unread' ? 'btn-primary' : 'btn-secondary' %>">Unread</a>
+    <form action="/notifications/read-all" method="POST" style="margin:0;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-soft btn-sm">Mark All Read</button>
+    </form>
+  </div>
+</div>
+
+<div class="grid grid-3" style="align-items:start;">
+  <div class="stack" style="grid-column: span 2;">
+    <% if (notifications.length === 0) { %>
+      <div class="card">
+        <p class="muted" style="margin:0;">No notifications to display.</p>
+      </div>
+    <% } else { %>
+      <% notifications.forEach(function(n) { %>
+        <div class="card row-wrap" style="justify-content:space-between;<%= !n.isRead ? 'border-left:4px solid var(--primary);' : '' %>">
+          <div style="flex:1;min-width:220px;">
+            <div class="row-wrap" style="gap:0.45rem;">
+              <strong><%= n.title %></strong>
+              <% if (!n.isRead) { %><span class="badge badge-primary">Unread</span><% } %>
+            </div>
+            <p class="muted" style="margin:0.25rem 0;"><%= n.message %></p>
+            <span class="muted" style="font-size:0.78rem;"><%= new Date(n.createdAt).toLocaleString('en-IN') %></span>
+          </div>
+          <form action="/notifications/<%= n._id %>/read" method="POST" style="margin:0;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="btn btn-secondary btn-sm"><%= n.link ? 'Open' : 'Mark Read' %></button>
+          </form>
+        </div>
+      <% }); %>
+    <% } %>
+  </div>
+
+  <aside class="card stack">
+    <h2 class="card-title">Notification Preferences</h2>
+    <form action="/notifications/preferences" method="POST" class="stack">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <label class="form-check">
+        <input type="checkbox" name="newMatchingScholarship" <%= preferences.newMatchingScholarship !== false ? 'checked' : '' %> />
+        New matching scholarships
+      </label>
+      <label class="form-check">
+        <input type="checkbox" name="newVerifiedOpportunity" <%= preferences.newVerifiedOpportunity !== false ? 'checked' : '' %> />
+        New verified opportunities
+      </label>
+      <label class="form-check">
+        <input type="checkbox" name="upcomingDeadline" <%= preferences.upcomingDeadline !== false ? 'checked' : '' %> />
+        Upcoming deadlines
+      </label>
+      <label class="form-check">
+        <input type="checkbox" name="newPrivateMessage" <%= preferences.newPrivateMessage !== false ? 'checked' : '' %> />
+        Private chat messages
+      </label>
+      <label class="form-check">
+        <input type="checkbox" name="groupChatMessage" <%= preferences.groupChatMessage !== false ? 'checked' : '' %> />
+        Group chat messages
+      </label>
+      <label class="form-check">
+        <input type="checkbox" name="applicationReminder" <%= preferences.applicationReminder !== false ? 'checked' : '' %> />
+        Application reminders
+      </label>
+      <label class="form-check">
+        <input type="checkbox" name="profileCompletionReminder" <%= preferences.profileCompletionReminder !== false ? 'checked' : '' %> />
+        Profile completion reminders
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Save Preferences</button>
+    </form>
+  </aside>
+</div>

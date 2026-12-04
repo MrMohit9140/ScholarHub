@@ -1,0 +1,40 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;">Saved Opportunities</h1>
+    <p class="muted" style="margin:0.25rem 0 0;">Keep track of opportunities you want to revisit and apply to.</p>
+  </div>
+  <a href="/opportunities" class="btn btn-primary btn-sm">Explore More</a>
+</div>
+
+<% if (items.length === 0) { %>
+  <div class="card">
+    <p class="muted" style="margin:0;">You have not saved any opportunities yet. Browse <a href="/opportunities">Opportunities</a> to bookmark listings.</p>
+  </div>
+<% } else { %>
+  <div class="grid grid-3">
+    <% items.forEach(function(row) { const opp = row.opportunityId; %>
+      <article class="card stack" style="justify-content:space-between;">
+        <div class="stack" style="gap:0.45rem;">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <span class="badge badge-primary"><%= opp.type %></span>
+            <span class="badge <%= opp.verificationStatus === 'Verified' ? 'badge-success' : 'badge-warning' %>"><%= opp.verificationStatus %></span>
+          </div>
+          <h2 style="margin:0;font-size:1.05rem;"><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></h2>
+          <div class="muted"><%= opp.provider %></div>
+          <div class="muted" style="font-size:0.84rem;">
+            Deadline: <%= opp.deadline ? new Date(opp.deadline).toLocaleDateString('en-IN') : 'Open / Rolling' %>
+          </div>
+        </div>
+        <div class="row-wrap" style="justify-content:space-between;padding-top:0.5rem;border-top:1px solid var(--border-color);">
+          <a href="/opportunities/<%= opp._id %>" class="btn btn-primary btn-sm">Details</a>
+          <form action="/saved/<%= opp._id %>?_method=DELETE" method="POST" style="margin:0;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="btn btn-secondary btn-sm">Remove</button>
+          </form>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+<% } %>

@@ -1,0 +1,72 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;">Student Community</h1>
+    <p class="muted" style="margin:0.25rem 0 0;">Discover peers with public profiles, explore shared interests, and connect via real-time chat.</p>
+  </div>
+  <% if (isAuthenticated) { %>
+    <a href="/profile" class="btn btn-secondary btn-sm">Manage Profile Privacy</a>
+  <% } %>
+</div>
+
+<form action="/community" method="GET" class="card section">
+  <div class="grid grid-3">
+    <div class="form-group" style="margin:0;">
+      <label class="form-label" for="q">Search Students</label>
+      <input class="form-control" type="text" id="q" name="q" value="<%= q %>" placeholder="Name or @username..." />
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label" for="interest">Filter by Interest</label>
+      <select class="form-select" id="interest" name="interest">
+        <option value="">All Interests</option>
+        <% interestOptions.forEach(function(opt) { %>
+          <option value="<%= opt %>" <%= interest === opt ? 'selected' : '' %>><%= opt %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div style="display:flex;align-items:flex-end;gap:0.5rem;">
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+      <a href="/community" class="btn btn-secondary btn-sm">Reset</a>
+    </div>
+  </div>
+</form>
+
+<% if (students.length === 0) { %>
+  <div class="card">
+    <p class="muted" style="margin:0;">No public student profiles matched your search. Students control visibility in <a href="/profile">Profile Settings</a>.</p>
+  </div>
+<% } else { %>
+  <div class="grid grid-3">
+    <% students.forEach(function(st) { %>
+      <article class="card stack" style="justify-content:space-between;">
+        <div class="stack" style="gap:0.45rem;">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <strong><%= st.fullName %></strong>
+            <span class="status-dot <%= st.isOnline ? 'online' : '' %>" title="<%= st.isOnline ? 'Online' : 'Offline' %>"></span>
+          </div>
+          <div class="muted" style="font-size:0.86rem;">@<%= st.username %></div>
+          <div style="font-size:0.88rem;color:var(--text-secondary);">
+            <%= [st.educationLevel, st.degreeCourse, st.branchStream].filter(Boolean).join(' · ') || 'Student Member' %>
+          </div>
+          <% if (st.collegeInstitution) { %>
+            <div class="muted" style="font-size:0.83rem;"><%= st.collegeInstitution %></div>
+          <% } %>
+          <% if (st.interests && st.interests.length > 0) { %>
+            <div class="row-wrap" style="margin-top:0.25rem;">
+              <% st.interests.slice(0, 4).forEach(function(i) { %>
+                <span class="badge badge-primary"><%= i %></span>
+              <% }); %>
+            </div>
+          <% } %>
+        </div>
+        <div class="row-wrap" style="justify-content:space-between;padding-top:0.55rem;border-top:1px solid var(--border-color);">
+          <a href="/community/<%= st.username %>" class="btn btn-secondary btn-sm">View Profile</a>
+          <% if (isAuthenticated && String(st.userId) !== String(currentUser._id)) { %>
+            <a href="/chat?user=<%= encodeURIComponent(st.username) %>" class="btn btn-primary btn-sm">Start Chat</a>
+          <% } %>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+<% } %>

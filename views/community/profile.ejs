@@ -1,0 +1,49 @@
+<% layout('layouts/boilerplate') %>
+
+<div style="margin-bottom:1rem;">
+  <a href="/community" class="muted">&larr; Back to Community</a>
+</div>
+
+<div class="card stack" style="max-width:740px;">
+  <div class="row-wrap" style="justify-content:space-between;">
+    <div>
+      <h1 style="margin:0;font-size:1.55rem;"><%= student.fullName %></h1>
+      <div class="muted">@<%= student.username %></div>
+    </div>
+    <div class="row-wrap">
+      <span class="badge <%= student.isOnline ? 'badge-success' : 'badge-neutral' %>">
+        <%= student.isOnline ? 'Online' : 'Offline' %>
+      </span>
+      <% if (isAuthenticated && String(student.userId) !== String(currentUser._id)) { %>
+        <a href="/chat?user=<%= encodeURIComponent(student.username) %>" class="btn btn-primary btn-sm">Start Private Chat</a>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (student.bio) { %>
+    <p style="margin:0;color:var(--text-secondary);"><%= student.bio %></p>
+  <% } %>
+
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><th>Education Level</th><td><%= student.educationLevel || 'Not shared' %></td></tr>
+        <tr><th>Course / Stream</th><td><%= [student.degreeCourse, student.branchStream].filter(Boolean).join(' · ') || 'Not shared' %></td></tr>
+        <tr><th>Institution</th><td><%= student.collegeInstitution || 'Not shared' %></td></tr>
+        <tr><th>Location</th><td><%= [student.city, student.state].filter(Boolean).join(', ') || 'Not shared' %></td></tr>
+        <tr><th>Passing Year</th><td><%= student.passingYear || 'Not shared' %></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (student.interests && student.interests.length > 0) { %>
+    <div>
+      <strong style="font-size:0.9rem;">Interests</strong>
+      <div class="row-wrap" style="margin-top:0.45rem;">
+        <% student.interests.forEach(function(i) { %>
+          <span class="badge badge-primary"><%= i %></span>
+        <% }); %>
+      </div>
+    </div>
+  <% } %>
+</div>

@@ -1,0 +1,84 @@
+<% layout('layouts/boilerplate') %>
+
+<div style="margin-bottom:1rem;">
+  <a href="/admin/opportunities" class="muted">&larr; Back to Manage Opportunities</a>
+</div>
+
+<div class="card">
+  <h1 style="margin:0 0 1rem;font-size:1.5rem;">Edit Opportunity</h1>
+  <form action="/admin/opportunities/<%= opportunity._id %>?_method=PUT" method="POST" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <div class="grid grid-3">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="form-control" type="text" name="title" value="<%= opportunity.title %>" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Provider</label>
+        <input class="form-control" type="text" name="provider" value="<%= opportunity.provider %>" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" name="type">
+          <% opportunityTypes.forEach(function(t) { %>
+            <option value="<%= t %>" <%= opportunity.type === t ? 'selected' : '' %>><%= t %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input class="form-control" type="text" name="category" value="<%= opportunity.category %>" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Official Apply URL</label>
+        <input class="form-control" type="url" name="officialApplyUrl" value="<%= opportunity.officialApplyUrl %>" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deadline</label>
+        <input class="form-control" type="date" name="deadline" value="<%= opportunity.deadline ? new Date(opportunity.deadline).toISOString().slice(0,10) : '' %>" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Education Levels</label>
+        <input class="form-control" type="text" name="educationLevels" value="<%= (opportunity.eligibility?.educationLevels || []).join(', ') %>" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Courses</label>
+        <input class="form-control" type="text" name="courses" value="<%= (opportunity.eligibility?.courses || []).join(', ') %>" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">States</label>
+        <input class="form-control" type="text" name="states" value="<%= (opportunity.eligibility?.states || []).join(', ') %>" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Categories</label>
+        <input class="form-control" type="text" name="categories" value="<%= (opportunity.eligibility?.categories || []).join(', ') %>" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Min Percentage</label>
+        <input class="form-control" type="number" step="0.1" name="minPercentage" value="<%= opportunity.eligibility?.minPercentage ?? '' %>" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Max Family Income</label>
+        <input class="form-control" type="number" name="maxFamilyIncome" value="<%= opportunity.eligibility?.maxFamilyIncome ?? '' %>" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-control" name="description" rows="4" required><%= opportunity.description %></textarea>
+    </div>
+
+    <div class="row-wrap">
+      <select name="verificationStatus" class="form-select" style="max-width:200px;">
+        <% verificationStatuses.forEach(function(st) { %>
+          <option value="<%= st %>" <%= opportunity.verificationStatus === st ? 'selected' : '' %>><%= st %></option>
+        <% }); %>
+      </select>
+      <label class="form-check" style="margin:0;">
+        <input type="checkbox" name="isFeatured" <%= opportunity.isFeatured ? 'checked' : '' %> />
+        Featured
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Update Opportunity</button>
+    </div>
+  </form>
+</div>

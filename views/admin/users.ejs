@@ -1,0 +1,120 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;">User Accounts &amp; Moderation</h1>
+    <p class="muted" style="margin:0.25rem 0 0;">Review reported users/messages and manage account status.</p>
+  </div>
+  <a href="/admin" class="btn btn-secondary btn-sm">Admin Dashboard</a>
+</div>
+
+<section class="card section stack">
+  <h2 class="card-title">Submitted Reports</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Type &amp; Reporter</th>
+          <th>Reason &amp; Target</th>
+          <th>Status</th>
+          <th>Moderation Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (reports.length === 0) { %>
+          <tr><td colspan="4" class="muted">No reports submitted.</td></tr>
+        <% } %>
+        <% reports.forEach(function(rep) { %>
+          <tr>
+            <td>
+              <span class="badge badge-primary"><%= rep.reportType %></span>
+              <div class="muted" style="font-size:0.82rem;">By @<%= rep.reporterId?.username || 'unknown' %></div>
+            </td>
+            <td>
+              <div><%= rep.reason %></div>
+              <% if (rep.reportedUserId) { %>
+                <div class="muted" style="font-size:0.82rem;">Target User: @<%= rep.reportedUserId.username %> (<%= rep.reportedUserId.status %>)</div>
+              <% } %>
+              <% if (rep.reportedMessageId) { %>
+                <div class="muted" style="font-size:0.82rem;">Message: "<%= rep.reportedMessageId.messageText %>"</div>
+              <% } %>
+            </td>
+            <td><span class="badge <%= rep.status === 'open' ? 'badge-warning' : 'badge-neutral' %>"><%= rep.status %></span></td>
+            <td>
+              <div class="stack" style="gap:0.35rem;">
+                <form action="/admin/reports/<%= rep._id %>/resolve" method="POST" class="row-wrap" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <select name="status" class="form-select" style="max-width:130px;">
+                    <option value="resolved">Resolve</option>
+                    <option value="reviewed">Reviewed</option>
+                    <option value="dismissed">Dismiss</option>
+                  </select>
+                  <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                </form>
+                <% if (rep.reportedMessageId && !rep.reportedMessageId.deletedAt) { %>
+                  <form action="/admin/messages/<%= rep.reportedMessageId._id %>?_method=DELETE" method="POST" style="margin:0;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button type="submit" class="btn btn-danger btn-sm">Remove Message</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card stack">
+  <div class="card-header" style="margin-bottom:0.25rem;">
+    <h2 class="card-title">Registered Accounts (<%= pagination.totalCount %>)</h2>
+    <form action="/admin/users" method="GET" class="row-wrap">
+      <input type="text" name="q" class="form-control" style="max-width:220px;" value="<%= q %>" placeholder="Search user..." />
+      <button type="submit" class="btn btn-primary btn-sm">Search</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>User</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(function(u) { %>
+          <tr>
+            <td>
+              <strong><%= u.fullName %></strong>
+              <div class="muted" style="font-size:0.82rem;">@<%= u.username %></div>
+            </td>
+            <td><%= u.email %></td>
+            <td><span class="badge <%= u.role === 'admin' ? 'badge-primary' : 'badge-neutral' %>"><%= u.role %></span></td>
+            <td><span class="badge <%= u.status === 'active' ? 'badge-success' : 'badge-danger' %>"><%= u.status %></span></td>
+            <td>
+              <% if (String(u._id) !== String(currentUser._id)) { %>
+                <% if (u.status === 'active') { %>
+                  <form action="/admin/users/<%= u._id %>/suspend" method="POST" data-confirm="Suspend this user account?" style="margin:0;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button type="submit" class="btn btn-danger btn-sm">Suspend</button>
+                  </form>
+                <% } else { %>
+                  <form action="/admin/users/<%= u._id %>/activate" method="POST" style="margin:0;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button type="submit" class="btn btn-primary btn-sm">Reactivate</button>
+                  </form>
+                <% } %>
+              <% } else { %>
+                <span class="muted">Current Admin</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>

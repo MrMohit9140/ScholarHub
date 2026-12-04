@@ -1,0 +1,276 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;">Manage Opportunities &amp; Discovery Sources</h1>
+    <p class="muted" style="margin:0.25rem 0 0;">Verify discovered items, create official opportunities, and configure automated external feeds.</p>
+  </div>
+  <div class="row-wrap">
+    <form action="/admin/discovery/run-all" method="POST" style="margin:0;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-primary btn-sm">Run Active Discovery Now</button>
+    </form>
+    <form action="/admin/discovery/expire" method="POST" style="margin:0;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button type="submit" class="btn btn-secondary btn-sm">Mark Expired Deadlines</button>
+    </form>
+    <a href="/admin" class="btn btn-secondary btn-sm">Admin Dashboard</a>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<form action="/admin/opportunities" method="GET" class="card section">
+  <div class="row-wrap">
+    <input type="text" name="q" class="form-control" style="max-width:280px;" value="<%= q %>" placeholder="Search title or provider..." />
+    <select name="status" class="form-select" style="max-width:200px;">
+      <option value="">All Statuses</option>
+      <% verificationStatuses.forEach(function(st) { %>
+        <option value="<%= st %>" <%= statusFilter === st ? 'selected' : '' %>><%= st %></option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a href="/admin/opportunities" class="btn btn-secondary btn-sm">Reset</a>
+  </div>
+</form>
+
+<!-- Opportunities Table -->
+<section class="section">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Opportunity</th>
+          <th>Type &amp; Source</th>
+          <th>Deadline</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (opportunities.length === 0) { %>
+          <tr><td colspan="5" class="muted">No opportunities matched the filter.</td></tr>
+        <% } %>
+        <% opportunities.forEach(function(opp) { %>
+          <tr>
+            <td>
+              <strong><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></strong>
+              <div class="muted" style="font-size:0.82rem;"><%= opp.provider %></div>
+            </td>
+            <td>
+              <span class="badge badge-primary"><%= opp.type %></span>
+              <div class="muted" style="font-size:0.8rem;"><%= opp.sourceInfo?.sourceName || 'Admin Entry' %></div>
+            </td>
+            <td><%= opp.deadline ? new Date(opp.deadline).toLocaleDateString('en-IN') : 'Open' %></td>
+            <td>
+              <span class="badge <%= opp.verificationStatus === 'Verified' ? 'badge-success' : opp.verificationStatus === 'Rejected' || opp.verificationStatus === 'Expired' ? 'badge-danger' : 'badge-warning' %>">
+                <%= opp.verificationStatus %>
+              </span>
+              <% if (opp.isFeatured) { %><span class="badge badge-primary">Featured</span><% } %>
+            </td>
+            <td>
+              <div class="row-wrap">
+                <% if (opp.verificationStatus !== 'Verified') { %>
+                  <form action="/admin/opportunities/<%= opp._id %>/verify" method="POST" style="margin:0;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button type="submit" class="btn btn-primary btn-sm">Verify</button>
+                  </form>
+                <% } %>
+                <% if (opp.verificationStatus !== 'Rejected') { %>
+                  <form action="/admin/opportunities/<%= opp._id %>/reject" method="POST" style="margin:0;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button type="submit" class="btn btn-secondary btn-sm">Reject</button>
+                  </form>
+                <% } %>
+                <form action="/admin/opportunities/<%= opp._id %>/feature" method="POST" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-soft btn-sm"><%= opp.isFeatured ? 'Unfeature' : 'Feature' %></button>
+                </form>
+                <a href="/admin/opportunities/<%= opp._id %>/edit" class="btn btn-secondary btn-sm">Edit</a>
+                <form action="/admin/opportunities/<%= opp._id %>?_method=DELETE" method="POST" data-confirm="Delete this opportunity?" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- Add New Opportunity -->
+<section class="card section">
+  <h2 class="card-title" style="margin-bottom:1rem;">Add Official Opportunity</h2>
+  <form action="/admin/opportunities" method="POST" class="stack">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <div class="grid grid-3">
+      <div class="form-group">
+        <label class="form-label">Title</label>
+        <input class="form-control" type="text" name="title" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Provider</label>
+        <input class="form-control" type="text" name="provider" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-select" name="type" required>
+          <% opportunityTypes.forEach(function(t) { %>
+            <option value="<%= t %>"><%= t %></option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <input class="form-control" type="text" name="category" placeholder="Merit-Based, STEM, Means-Based..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Official Apply URL</label>
+        <input class="form-control" type="url" name="officialApplyUrl" required placeholder="https://..." />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Deadline</label>
+        <input class="form-control" type="date" name="deadline" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Award / Benefit</label>
+        <input class="form-control" type="text" name="amountOrBenefit" placeholder="e.g. ₹50,000/year" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Education Levels (comma-separated)</label>
+        <input class="form-control" type="text" name="educationLevels" placeholder="Undergraduate, Postgraduate" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Courses / Fields (comma-separated)</label>
+        <input class="form-control" type="text" name="courses" placeholder="B.Tech, Computer Science" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Eligible States (comma-separated)</label>
+        <input class="form-control" type="text" name="states" placeholder="All India" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Eligible Categories (comma-separated)</label>
+        <input class="form-control" type="text" name="categories" placeholder="All, OBC, SC, ST, EWS" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Min Percentage / Max Family Income</label>
+        <div class="row-wrap">
+          <input class="form-control" style="flex:1;" type="number" step="0.1" name="minPercentage" placeholder="Min %" />
+          <input class="form-control" style="flex:1;" type="number" name="maxFamilyIncome" placeholder="Max Income" />
+        </div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-control" name="description" rows="3" required></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Required Documents (comma-separated)</label>
+      <input class="form-control" type="text" name="requiredDocuments" placeholder="Aadhaar Card, Income Certificate, Marksheet" />
+    </div>
+    <div class="row-wrap">
+      <select name="verificationStatus" class="form-select" style="max-width:200px;">
+        <option value="Verified">Publish as Verified</option>
+        <option value="Pending Review">Save as Pending Review</option>
+      </select>
+      <label class="form-check" style="margin:0;">
+        <input type="checkbox" name="isFeatured" />
+        Feature on Homepage
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Create Opportunity</button>
+    </div>
+  </form>
+</section>
+
+<!-- External Discovery Sources -->
+<section id="sources" class="card stack">
+  <div class="card-header" style="margin-bottom:0.25rem;">
+    <h2 class="card-title">External Discovery Sources (Adapters)</h2>
+    <span class="badge <%= sources.some(s => s.isActive) ? 'badge-success' : 'badge-warning' %>">
+      <%= sources.some(s => s.isActive) ? 'Live Discovery Configured' : 'No Active External Sources Configured' %>
+    </span>
+  </div>
+  <p class="muted" style="margin:0;">
+    Configure RSS feeds, JSON APIs, or structured government/university endpoints. Newly discovered items always enter as <strong>Discovered</strong> and require admin verification before receiving a Verified badge.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Source Name</th>
+          <th>Adapter &amp; URL</th>
+          <th>Last Sync</th>
+          <th>Stats</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (sources.length === 0) { %>
+          <tr><td colspan="5" class="muted">Live discovery is not yet active because no external sources are configured. Add one below.</td></tr>
+        <% } %>
+        <% sources.forEach(function(src) { %>
+          <tr>
+            <td>
+              <strong><%= src.name %></strong>
+              <div><span class="badge <%= src.isActive ? 'badge-success' : 'badge-neutral' %>"><%= src.isActive ? 'Active' : 'Paused' %></span></div>
+            </td>
+            <td>
+              <span class="badge badge-primary"><%= src.adapterType %></span>
+              <div class="muted" style="font-size:0.8rem;word-break:break-all;"><%= src.sourceUrl %></div>
+            </td>
+            <td>
+              <div><%= src.lastCheckedAt ? new Date(src.lastCheckedAt).toLocaleString('en-IN') : 'Never' %></div>
+              <% if (src.lastStatus === 'failed') { %>
+                <div style="color:var(--danger);font-size:0.8rem;">Error: <%= src.lastError %></div>
+              <% } else if (src.lastStatus === 'success') { %>
+                <span class="badge badge-success">OK</span>
+              <% } %>
+            </td>
+            <td>Imported: <%= src.itemsImportedCount %><br />Updated: <%= src.itemsUpdatedCount %></td>
+            <td>
+              <div class="row-wrap">
+                <form action="/admin/sources/<%= src._id %>/sync" method="POST" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-primary btn-sm">Sync Now</button>
+                </form>
+                <form action="/admin/sources/<%= src._id %>/toggle" method="POST" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-secondary btn-sm"><%= src.isActive ? 'Pause' : 'Activate' %></button>
+                </form>
+                <form action="/admin/sources/<%= src._id %>?_method=DELETE" method="POST" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+
+  <form action="/admin/sources" method="POST" class="grid grid-4" style="align-items:end;padding-top:0.75rem;border-top:1px solid var(--border-color);">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+    <div class="form-group" style="margin:0;">
+      <label class="form-label">Source Name</label>
+      <input class="form-control" type="text" name="name" required placeholder="e.g. University Scholarship RSS" />
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label">Adapter Type</label>
+      <select class="form-select" name="adapterType" required>
+        <% adapterTypes.forEach(function(at) { %>
+          <option value="<%= at %>"><%= at %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="form-group" style="margin:0;">
+      <label class="form-label">Feed / API URL</label>
+      <input class="form-control" type="url" name="sourceUrl" required placeholder="https://example.edu/scholarships.json" />
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary btn-sm">Add Discovery Source</button>
+    </div>
+  </form>
+</section>

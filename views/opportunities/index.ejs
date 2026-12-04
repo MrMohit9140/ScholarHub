@@ -1,0 +1,149 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;">Discover Opportunities</h1>
+    <p class="muted" style="margin:0.25rem 0 0;">Showing <%= pagination.totalCount %> matching listing(s).</p>
+  </div>
+</div>
+
+<form action="/opportunities" method="GET" class="card section">
+  <div class="grid grid-4">
+    <div class="form-group">
+      <label class="form-label" for="q">Search</label>
+      <input class="form-control" type="text" id="q" name="q" value="<%= filters.q %>" placeholder="Name, provider, course..." />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="type">Opportunity Type</label>
+      <select class="form-select" id="type" name="type">
+        <option value="">All Types</option>
+        <% opportunityTypes.forEach(function(t) { %>
+          <option value="<%= t %>" <%= filters.type === t ? 'selected' : '' %>><%= t %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="educationLevel">Education Level</label>
+      <select class="form-select" id="educationLevel" name="educationLevel">
+        <option value="">Any Level</option>
+        <% educationLevels.forEach(function(lvl) { %>
+          <option value="<%= lvl %>" <%= filters.educationLevel === lvl ? 'selected' : '' %>><%= lvl %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="state">State</label>
+      <input class="form-control" type="text" id="state" name="state" value="<%= filters.state %>" placeholder="e.g. Maharashtra" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="course">Course / Field</label>
+      <input class="form-control" type="text" id="course" name="course" value="<%= filters.course %>" placeholder="e.g. B.Tech, Science" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="category">Category</label>
+      <input class="form-control" type="text" id="category" name="category" value="<%= filters.category %>" placeholder="e.g. Merit, SC, OBC" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="minPercentage">Your Percentage (%)</label>
+      <input class="form-control" type="number" step="0.1" id="minPercentage" name="minPercentage" value="<%= filters.minPercentage ?? '' %>" placeholder="e.g. 75" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="maxFamilyIncome">Your Family Income (INR)</label>
+      <input class="form-control" type="number" id="maxFamilyIncome" name="maxFamilyIncome" value="<%= filters.maxFamilyIncome ?? '' %>" placeholder="e.g. 300000" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="deadlineBefore">Deadline Before</label>
+      <input class="form-control" type="date" id="deadlineBefore" name="deadlineBefore" value="<%= filters.deadlineBefore %>" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="verifiedStatus">Verification Status</label>
+      <select class="form-select" id="verifiedStatus" name="verifiedStatus">
+        <option value="Verified" <%= filters.verifiedStatus === 'Verified' ? 'selected' : '' %>>Verified Only</option>
+        <option value="All" <%= filters.verifiedStatus === 'All' ? 'selected' : '' %>>All Non-Rejected</option>
+        <option value="Pending Review" <%= filters.verifiedStatus === 'Pending Review' ? 'selected' : '' %>>Pending Review</option>
+        <option value="Discovered" <%= filters.verifiedStatus === 'Discovered' ? 'selected' : '' %>>Discovered</option>
+      </select>
+    </div>
+  </div>
+  <div class="row-wrap">
+    <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+    <a href="/opportunities" class="btn btn-secondary btn-sm">Reset</a>
+  </div>
+</form>
+
+<% if (items.length === 0) { %>
+  <div class="card">
+    <p class="muted" style="margin:0;">No opportunities matched your current filters. Try broadening your search criteria.</p>
+  </div>
+<% } else { %>
+  <div class="grid grid-3">
+    <% items.forEach(function(opp) { %>
+      <article class="card stack" style="justify-content:space-between;">
+        <div class="stack" style="gap:0.55rem;">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <span class="badge badge-primary"><%= opp.type %></span>
+            <span class="badge <%= opp.verificationStatus === 'Verified' ? 'badge-success' : opp.verificationStatus === 'Expired' ? 'badge-danger' : 'badge-warning' %>">
+              <%= opp.verificationStatus %>
+            </span>
+          </div>
+
+          <h2 style="margin:0;font-size:1.05rem;">
+            <a href="/opportunities/<%= opp._id %>"><%= opp.title %></a>
+          </h2>
+          <div class="muted" style="font-size:0.86rem;"><%= opp.provider %> &middot; <%= opp.category %></div>
+
+          <% if (opp.match) { %>
+            <div class="row-wrap">
+              <span class="badge <%= opp.match.status === 'Eligible' ? 'badge-success' : opp.match.status === 'Not Eligible' ? 'badge-danger' : 'badge-warning' %>">
+                <%= opp.match.matchPercentage %>% Match &middot; <%= opp.match.status %>
+              </span>
+            </div>
+          <% } %>
+
+          <p class="muted" style="margin:0;font-size:0.88rem;">
+            <%= opp.description.slice(0, 125) %><%= opp.description.length > 125 ? '...' : '' %>
+          </p>
+          <% if (opp.eligibility?.summary) { %>
+            <div style="font-size:0.82rem;color:var(--text-secondary);background:var(--bg-subtle);padding:0.45rem 0.6rem;border-radius:var(--radius-sm);">
+              <strong>Eligibility:</strong> <%= opp.eligibility.summary.slice(0, 100) %>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="stack" style="gap:0.5rem;padding-top:0.6rem;border-top:1px solid var(--border-color);">
+          <div class="muted" style="font-size:0.82rem;">
+            Deadline: <%= opp.deadline ? new Date(opp.deadline).toLocaleDateString('en-IN') : 'Open / Rolling' %>
+          </div>
+          <div class="row-wrap" style="justify-content:space-between;">
+            <a href="/opportunities/<%= opp._id %>" class="btn btn-primary btn-sm">Details</a>
+            <% if (isAuthenticated) { %>
+              <% if (opp.isSaved) { %>
+                <form action="/saved/<%= opp._id %>?_method=DELETE" method="POST" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-secondary btn-sm">Saved ✓</button>
+                </form>
+              <% } else { %>
+                <form action="/saved" method="POST" style="margin:0;">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <input type="hidden" name="opportunityId" value="<%= opp._id %>" />
+                  <button type="submit" class="btn btn-soft btn-sm">Save</button>
+                </form>
+              <% } %>
+            <% } %>
+          </div>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+
+  <% if (pagination.totalPages > 1) { %>
+    <div class="pagination">
+      <% for (let p = 1; p <= pagination.totalPages; p++) { %>
+        <a
+          href="/opportunities?page=<%= p %>&q=<%= encodeURIComponent(filters.q) %>&type=<%= encodeURIComponent(filters.type) %>&verifiedStatus=<%= encodeURIComponent(filters.verifiedStatus) %>"
+          class="btn btn-sm <%= p === pagination.page ? 'btn-primary' : 'btn-secondary' %>"
+        ><%= p %></a>
+      <% } %>
+    </div>
+  <% } %>
+<% } %>

@@ -1,0 +1,182 @@
+<% layout('layouts/boilerplate') %>
+
+<div style="margin-bottom:1rem;">
+  <a href="/opportunities" class="muted">&larr; Back to all opportunities</a>
+</div>
+
+<div class="grid grid-3" style="align-items:start;">
+  <div class="card stack" style="grid-column: span 2;">
+    <div class="row-wrap" style="justify-content:space-between;">
+      <div class="row-wrap">
+        <span class="badge badge-primary"><%= opportunity.type %></span>
+        <span class="badge badge-neutral"><%= opportunity.category %></span>
+      </div>
+      <span class="badge <%= opportunity.verificationStatus === 'Verified' ? 'badge-success' : opportunity.verificationStatus === 'Expired' ? 'badge-danger' : 'badge-warning' %>">
+        <%= opportunity.verificationStatus %>
+      </span>
+    </div>
+
+    <h1 style="margin:0;font-size:1.65rem;"><%= opportunity.title %></h1>
+    <div class="muted" style="font-size:1rem;">Offered by <strong><%= opportunity.provider %></strong></div>
+
+    <% if (opportunity.amountOrBenefit) { %>
+      <div class="card" style="background:var(--primary-soft);border-color:var(--primary-border);padding:0.85rem;">
+        <strong>Award / Benefit:</strong> <%= opportunity.amountOrBenefit %>
+      </div>
+    <% } %>
+
+    <div>
+      <h2 class="card-title" style="margin-bottom:0.45rem;">Description</h2>
+      <p style="margin:0;white-space:pre-line;color:var(--text-secondary);"><%= opportunity.description %></p>
+    </div>
+
+    <div>
+      <h2 class="card-title" style="margin-bottom:0.45rem;">Eligibility Criteria</h2>
+      <% if (opportunity.eligibility?.summary) { %>
+        <p style="margin:0 0 0.65rem;"><%= opportunity.eligibility.summary %></p>
+      <% } %>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr>
+              <th>Education Levels</th>
+              <td><%= opportunity.eligibility?.educationLevels?.length ? opportunity.eligibility.educationLevels.join(', ') : 'All' %></td>
+            </tr>
+            <tr>
+              <th>Courses / Fields</th>
+              <td><%= [...(opportunity.eligibility?.courses || []), ...(opportunity.eligibility?.fields || [])].join(', ') || 'All' %></td>
+            </tr>
+            <tr>
+              <th>Eligible States</th>
+              <td><%= opportunity.eligibility?.states?.length ? opportunity.eligibility.states.join(', ') : 'All India' %></td>
+            </tr>
+            <tr>
+              <th>Eligible Categories</th>
+              <td><%= opportunity.eligibility?.categories?.length ? opportunity.eligibility.categories.join(', ') : 'All' %></td>
+            </tr>
+            <tr>
+              <th>Minimum Percentage / CGPA</th>
+              <td>
+                <%= opportunity.eligibility?.minPercentage !== null && opportunity.eligibility?.minPercentage !== undefined ? opportunity.eligibility.minPercentage + '%' : 'Not specified' %>
+                /
+                <%= opportunity.eligibility?.minCgpa !== null && opportunity.eligibility?.minCgpa !== undefined ? opportunity.eligibility.minCgpa + ' CGPA' : 'Not specified' %>
+              </td>
+            </tr>
+            <tr>
+              <th>Maximum Family Income</th>
+              <td>
+                <%= opportunity.eligibility?.maxFamilyIncome !== null && opportunity.eligibility?.maxFamilyIncome !== undefined ? '₹' + opportunity.eligibility.maxFamilyIncome.toLocaleString('en-IN') : 'No cap specified' %>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% if (opportunity.requiredDocuments && opportunity.requiredDocuments.length > 0) { %>
+      <div>
+        <h2 class="card-title" style="margin-bottom:0.45rem;">Required Documents</h2>
+        <ul style="margin:0;padding-left:1.25rem;color:var(--text-secondary);">
+          <% opportunity.requiredDocuments.forEach(function(doc) { %>
+            <li><%= doc %></li>
+          <% }); %>
+        </ul>
+      </div>
+    <% } %>
+  </div>
+
+  <aside class="stack">
+    <div class="card stack">
+      <div class="muted" style="font-size:0.86rem;">
+        <strong>Application Start:</strong> <%= opportunity.applicationStartDate ? new Date(opportunity.applicationStartDate).toLocaleDateString('en-IN') : 'Not specified' %><br />
+        <strong>Deadline:</strong> <%= opportunity.deadline ? new Date(opportunity.deadline).toLocaleDateString('en-IN') : 'Open / Rolling' %><br />
+        <strong>Source:</strong> <%= opportunity.sourceInfo?.sourceName || 'Admin Entry' %><br />
+        <strong>Last Updated:</strong> <%= new Date(opportunity.sourceInfo?.lastUpdatedAt || opportunity.updatedAt).toLocaleDateString('en-IN') %>
+      </div>
+
+      <a href="<%= opportunity.officialApplyUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+        Apply Officially &nearr;
+      </a>
+
+      <% if (isAuthenticated) { %>
+        <% if (isSaved) { %>
+          <form action="/saved/<%= opportunity._id %>?_method=DELETE" method="POST" style="margin:0;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <button type="submit" class="btn btn-secondary" style="width:100%;">Remove from Saved</button>
+          </form>
+        <% } else { %>
+          <form action="/saved" method="POST" style="margin:0;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+            <input type="hidden" name="opportunityId" value="<%= opportunity._id %>" />
+            <button type="submit" class="btn btn-soft" style="width:100%;">Save Opportunity</button>
+          </form>
+        <% } %>
+      <% } else { %>
+        <a href="/login" class="btn btn-secondary">Sign in to Save &amp; Match</a>
+      <% } %>
+    </div>
+
+    <% if (match) { %>
+      <div class="card stack">
+        <div class="row-wrap" style="justify-content:space-between;">
+          <h3 class="card-title">Your Match Analysis</h3>
+          <span class="badge <%= match.status === 'Eligible' ? 'badge-success' : match.status === 'Not Eligible' ? 'badge-danger' : 'badge-warning' %>">
+            <%= match.matchPercentage %>% &middot; <%= match.status %>
+          </span>
+        </div>
+        <p class="muted" style="margin:0;font-size:0.88rem;"><%= match.explanation %></p>
+
+        <% if (match.matchReasons.length > 0) { %>
+          <div>
+            <strong style="font-size:0.85rem;">Matched Criteria:</strong>
+            <ul style="margin:0.25rem 0 0;padding-left:1.1rem;font-size:0.84rem;color:var(--success);">
+              <% match.matchReasons.forEach(function(r) { %><li><%= r %></li><% }); %>
+            </ul>
+          </div>
+        <% } %>
+
+        <% if (match.failedReasons.length > 0) { %>
+          <div>
+            <strong style="font-size:0.85rem;">Eligibility Gaps:</strong>
+            <ul style="margin:0.25rem 0 0;padding-left:1.1rem;font-size:0.84rem;color:var(--danger);">
+              <% match.failedReasons.forEach(function(r) { %><li><%= r %></li><% }); %>
+            </ul>
+          </div>
+        <% } %>
+
+        <% if (match.missingInfo.length > 0) { %>
+          <div>
+            <strong style="font-size:0.85rem;">Missing Profile Fields:</strong>
+            <p class="muted" style="margin:0.2rem 0 0;font-size:0.83rem;">
+              <%= match.missingInfo.join(', ') %> — <a href="/profile">Update profile</a>
+            </p>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+    <% if (isAuthenticated) { %>
+      <div class="card stack">
+        <h3 class="card-title">Application Tracker</h3>
+        <p class="muted" style="margin:0;font-size:0.8rem;">Status below is student-maintained for your personal tracking.</p>
+        <form action="/applications" method="POST" class="stack">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <input type="hidden" name="opportunityId" value="<%= opportunity._id %>" />
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" for="status">Status</label>
+            <select class="form-select" id="status" name="status">
+              <% applicationStatuses.forEach(function(st) { %>
+                <option value="<%= st %>" <%= application?.status === st ? 'selected' : '' %>><%= st %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label" for="notes">Personal Notes</label>
+            <textarea class="form-control" id="notes" name="notes" rows="2" placeholder="Documents ready, reference number..."><%= application?.notes || '' %></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Update Tracker</button>
+        </form>
+      </div>
+    <% } %>
+  </aside>
+</div>

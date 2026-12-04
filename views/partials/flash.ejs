@@ -1,0 +1,37 @@
+<% if (typeof successMessages !== 'undefined' && successMessages.length > 0) { %>
+  <% successMessages.forEach(function(msg) { %>
+    <div class="alert alert-success">
+      <span><%= msg %></span>
+      <button type="button" class="btn btn-sm" data-dismiss-alert aria-label="Close">&times;</button>
+    </div>
+  <% }); %>
+<% } %>
+
+<% if (typeof errorMessages !== 'undefined' && errorMessages.length > 0) { %>
+  <% errorMessages.forEach(function(msg) { %>
+    <div class="alert alert-error">
+      <span><%= msg %></span>
+      <button type="button" class="btn btn-sm" data-dismiss-alert aria-label="Close">&times;</button>
+    </div>
+  <% }); %>
+<% } %>
+
+<% if (typeof infoMessages !== 'undefined' && infoMessages.length > 0) { %>
+  <% infoMessages.forEach(function(msg) { %>
+    <div class="alert alert-info">
+      <span><%= msg %></span>
+      <button type="button" class="btn btn-sm" data-dismiss-alert aria-label="Close">&times;</button>
+    </div>
+  <% }); %>
+<% } %>
+
+<% if (typeof errors !== 'undefined' && errors && errors.length > 0) { %>
+  <div class="alert alert-error">
+    <ul style="margin:0;padding-left:1.2rem;">
+      <% errors.forEach(function(err) { %>
+        <li><%= err.msg %></li>
+      <% }); %>
+    </ul>
+    <button type="button" class="btn btn-sm" data-dismiss-alert aria-label="Close">&times;</button>
+  </div>
+<% } %>

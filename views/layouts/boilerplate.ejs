@@ -1,68 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ScholarHub</title>
-    
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-    >
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
-
-    <link
-        rel="stylesheet"
-        href="./css/home.css"
-    >
-    
-    <link
-        rel="preconnect"
-        href="https://fonts.googleapis.com"
-    >
-
-    <link
-        rel="preconnect"
-        href="https://fonts.gstatic.com"
-        crossorigin
-    >
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
-
-    <link
-        rel="stylesheet"
-        href="/css/login.css"
-    >
-
-    <link
-        rel="stylesheet"
-        href="/css/community.css"
-    >
-   <link rel="stylesheet" href="/css/dashboard.css">
-   <link rel="stylesheet" href="/css/header.css">
-   <link rel="stylesheet" href="/css/default.css">
-  <link rel="stylesheet" href="/css/profile.css">
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title : 'ScholarHub' %></title>
+  <link rel="icon" type="image/svg+xml" href="/images/logo.svg" />
+  <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
-    <%- include("../includes/header.ejs") %>
-    <div class="container"><%- body %> </div> 
-    <%- include("../includes/footer.ejs") %>
-
+  <div class="app-shell">
+    <%- include('../partials/navbar') %>
+    <main class="main-content">
+      <div class="container">
+        <%- include('../partials/flash') %>
+        <%- body %>
+      </div>
+    </main>
+    <%- include('../partials/footer') %>
+  </div>
+  <script src="/js/main.js"></script>
 </body>
-<script src="./js/home.js"></script>
-
 </html>

@@ -1,0 +1,96 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.65rem;">Admin Dashboard</h1>
+    <p class="muted" style="margin:0.25rem 0 0;">Live database analytics, opportunity verification, discovery sources, and moderation.</p>
+  </div>
+  <div class="row-wrap">
+    <a href="/admin/opportunities" class="btn btn-primary btn-sm">Manage Opportunities &amp; Sources</a>
+    <a href="/admin/users" class="btn btn-secondary btn-sm">Users &amp; Reports (<%= metrics.openReports %>)</a>
+  </div>
+</div>
+
+<section class="section">
+  <div class="grid grid-4">
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.registeredUsers %></div>
+      <div class="stat-label">Registered Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.studentProfiles %></div>
+      <div class="stat-label">Student Profiles</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.totalOpportunities %></div>
+      <div class="stat-label">Total Opportunities</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.verifiedOpportunities %></div>
+      <div class="stat-label">Verified Opportunities</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.pendingOpportunities %></div>
+      <div class="stat-label">Pending / Discovered Review</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.expiredOpportunities %></div>
+      <div class="stat-label">Expired Opportunities</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.activeConversations %></div>
+      <div class="stat-label">Conversations</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.totalMessages %></div>
+      <div class="stat-label">Total Messages</div>
+    </div>
+  </div>
+</section>
+
+<section class="card stack">
+  <div class="card-header" style="margin-bottom:0.25rem;">
+    <h2 class="card-title">Pending / Discovered Opportunities Awaiting Verification</h2>
+    <span class="badge badge-neutral">Active Discovery Sources: <%= metrics.activeSources %></span>
+  </div>
+  <% if (recentPending.length === 0) { %>
+    <p class="muted" style="margin:0;">All discovered and submitted opportunities have been reviewed.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Title &amp; Provider</th>
+            <th>Source</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentPending.forEach(function(opp) { %>
+            <tr>
+              <td>
+                <strong><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></strong>
+                <div class="muted" style="font-size:0.83rem;"><%= opp.provider %> &middot; <%= opp.type %></div>
+              </td>
+              <td><%= opp.sourceInfo?.sourceName || 'Manual' %></td>
+              <td><span class="badge badge-warning"><%= opp.verificationStatus %></span></td>
+              <td>
+                <div class="row-wrap">
+                  <form action="/admin/opportunities/<%= opp._id %>/verify" method="POST" style="margin:0;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button type="submit" class="btn btn-primary btn-sm">Verify</button>
+                  </form>
+                  <form action="/admin/opportunities/<%= opp._id %>/reject" method="POST" style="margin:0;">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                    <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>

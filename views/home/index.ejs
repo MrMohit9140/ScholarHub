@@ -1,0 +1,142 @@
+<% layout('layouts/boilerplate') %>
+
+<section class="hero">
+  <span class="hero-eyebrow">Smart Scholarship Discovery &amp; Student Community</span>
+  <h1>Discover Scholarships That Open Doors.</h1>
+  <p>Find scholarships and educational opportunities that match your academic profile, eligibility, and goals.</p>
+  <div class="hero-actions">
+    <a href="/opportunities" class="btn btn-primary">Explore Opportunities</a>
+    <% if (!isAuthenticated) { %>
+      <a href="/register" class="btn btn-secondary">Create Free Account</a>
+    <% } else { %>
+      <a href="/dashboard" class="btn btn-secondary">Go to Dashboard</a>
+    <% } %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="grid grid-4">
+    <div class="stat-card">
+      <div class="stat-value"><%= stats.registeredStudents %></div>
+      <div class="stat-label">Registered Students</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= stats.availableOpportunities %></div>
+      <div class="stat-label">Available Opportunities</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= stats.verifiedOpportunities %></div>
+      <div class="stat-label">Verified Opportunities</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= stats.categoryCount %></div>
+      <div class="stat-label">Active Opportunity Categories</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Featured Verified Opportunities</h2>
+    <a href="/opportunities" class="btn btn-soft btn-sm">View All Opportunities</a>
+  </div>
+  <% if (featuredOpportunities.length === 0) { %>
+    <div class="card">
+      <p class="muted" style="margin:0;">No verified opportunities are currently listed. Administrators can verify discovered opportunities or add official listings in the Admin Dashboard.</p>
+    </div>
+  <% } else { %>
+    <div class="grid grid-3">
+      <% featuredOpportunities.forEach(function(opp) { %>
+        <article class="card stack" style="justify-content:space-between;">
+          <div class="stack">
+            <div class="row-wrap" style="justify-content:space-between;">
+              <span class="badge badge-primary"><%= opp.type %></span>
+              <span class="badge badge-success">Verified</span>
+            </div>
+            <h3 style="margin:0;font-size:1.05rem;"><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></h3>
+            <div class="muted"><%= opp.provider %></div>
+            <p class="muted" style="margin:0;"><%= opp.description.slice(0, 120) %><%= opp.description.length > 120 ? '...' : '' %></p>
+          </div>
+          <div class="row-wrap" style="justify-content:space-between;padding-top:0.5rem;border-top:1px solid var(--border-color);">
+            <span class="muted" style="font-size:0.82rem;">
+              Deadline: <%= opp.deadline ? new Date(opp.deadline).toLocaleDateString('en-IN') : 'Rolling / Open' %>
+            </span>
+            <a href="/opportunities/<%= opp._id %>" class="btn btn-secondary btn-sm">Details</a>
+          </div>
+        </article>
+      <% }); %>
+    </div>
+  <% } %>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">How ScholarHub Works</h2>
+  </div>
+  <div class="grid grid-3">
+    <div class="card">
+      <span class="badge badge-primary">Step 1</span>
+      <h3 style="margin:0.65rem 0 0.35rem;">Create your student profile</h3>
+      <p class="muted" style="margin:0;">Enter your academic level, course, marks, state, category, and financial details once.</p>
+    </div>
+    <div class="card">
+      <span class="badge badge-primary">Step 2</span>
+      <h3 style="margin:0.65rem 0 0.35rem;">Discover matching opportunities</h3>
+      <p class="muted" style="margin:0;">Our eligibility engine evaluates verified listings and scores how well each fits your profile.</p>
+    </div>
+    <div class="card">
+      <span class="badge badge-primary">Step 3</span>
+      <h3 style="margin:0.65rem 0 0.35rem;">Apply through official websites</h3>
+      <p class="muted" style="margin:0;">Track your progress in the application tracker and apply directly on verified official portals.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Opportunity Categories</h2>
+  </div>
+  <div class="row-wrap">
+    <% ['Scholarship', 'Internship', 'Course', 'Hackathon', 'Fellowship', 'Competition', 'Leadership Program'].forEach(function(cat) { %>
+      <a href="/opportunities?type=<%= encodeURIComponent(cat) %>" class="btn btn-secondary btn-sm"><%= cat %>s</a>
+    <% }); %>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Student Community Preview</h2>
+    <a href="/community" class="btn btn-soft btn-sm">Explore Community</a>
+  </div>
+  <% if (communityPreview.length === 0) { %>
+    <div class="card">
+      <p class="muted" style="margin:0;">Students who enable public profile visibility will appear here so peers can connect and collaborate.</p>
+    </div>
+  <% } else { %>
+    <div class="grid grid-4">
+      <% communityPreview.forEach(function(student) { %>
+        <div class="card stack">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <strong><%= student.fullName %></strong>
+            <span class="status-dot <%= student.isOnline ? 'online' : '' %>" title="<%= student.isOnline ? 'Online' : 'Offline' %>"></span>
+          </div>
+          <div class="muted">@<%= student.username %></div>
+          <div class="muted" style="font-size:0.85rem;">
+            <%= [student.educationLevel, student.degreeCourse].filter(Boolean).join(' · ') || 'Student Member' %>
+          </div>
+          <a href="/community/<%= student.username %>" class="btn btn-secondary btn-sm">View Profile</a>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2 class="card-title">About ScholarHub</h2>
+    <span class="badge badge-neutral">Project Owner: Mohit Kashyap</span>
+  </div>
+  <p class="muted" style="margin:0;">
+    ScholarHub is a centralized education technology platform designed and developed by <strong>Mohit Kashyap</strong> to help students discover verified scholarships, internships, fellowships, courses, hackathons, and connect through real-time community messaging.
+  </p>
+</section>

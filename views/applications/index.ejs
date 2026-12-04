@@ -1,0 +1,73 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;">Application Tracker</h1>
+    <p class="muted" style="margin:0.25rem 0 0;">
+      Note: Application statuses are student-maintained unless an official provider integration is connected.
+    </p>
+  </div>
+  <form action="/applications" method="GET" class="row-wrap">
+    <select name="status" class="form-select" style="width:auto;">
+      <option value="">All Statuses</option>
+      <% statuses.forEach(function(st) { %>
+        <option value="<%= st %>" <%= statusFilter === st ? 'selected' : '' %>><%= st %></option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+  </form>
+</div>
+
+<% if (applications.length === 0) { %>
+  <div class="card">
+    <p class="muted" style="margin:0;">No tracked applications yet. Open any opportunity and update your application status to start tracking.</p>
+  </div>
+<% } else { %>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Opportunity</th>
+          <th>Deadline</th>
+          <th>Status &amp; Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% applications.forEach(function(app) { const opp = app.opportunityId; %>
+          <tr>
+            <td>
+              <strong><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></strong>
+              <div class="muted" style="font-size:0.83rem;"><%= opp.provider %> &middot; <%= opp.type %></div>
+            </td>
+            <td><%= opp.deadline ? new Date(opp.deadline).toLocaleDateString('en-IN') : 'Open' %></td>
+            <td>
+              <form action="/applications" method="POST" class="stack" style="gap:0.4rem;">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <input type="hidden" name="opportunityId" value="<%= opp._id %>" />
+                <select name="status" class="form-select" style="max-width:200px;">
+                  <% statuses.forEach(function(st) { %>
+                    <option value="<%= st %>" <%= app.status === st ? 'selected' : '' %>><%= st %></option>
+                  <% }); %>
+                </select>
+                <input type="text" name="notes" class="form-control" value="<%= app.notes %>" placeholder="Personal notes..." />
+                <div>
+                  <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                </div>
+              </form>
+            </td>
+            <td>
+              <div class="stack" style="gap:0.4rem;">
+                <a href="<%= opp.officialApplyUrl %>" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-sm">Official Site</a>
+                <form action="/applications/<%= app._id %>?_method=DELETE" method="POST" data-confirm="Remove this entry from your tracker?">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                  <button type="submit" class="btn btn-secondary btn-sm">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+<% } %>

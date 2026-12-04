@@ -1,0 +1,139 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="section-header">
+  <div>
+    <h1 style="margin:0;font-size:1.65rem;">Welcome back, <%= currentUser.fullName %></h1>
+    <p class="muted" style="margin:0.25rem 0 0;">Your personalized scholarship discovery and application overview.</p>
+  </div>
+  <div class="row-wrap">
+    <a href="/profile" class="btn btn-secondary btn-sm">Complete Profile</a>
+    <a href="/opportunities" class="btn btn-primary btn-sm">Explore Scholarships</a>
+    <a href="/chat" class="btn btn-soft btn-sm">Open Chat</a>
+    <a href="/saved" class="btn btn-secondary btn-sm">Saved Opportunities</a>
+  </div>
+</div>
+
+<% if (completion.percentage < 80) { %>
+  <div class="alert alert-warning" style="align-items:center;">
+    <div>
+      <strong>Your profile is <%= completion.percentage %>% complete.</strong>
+      <div style="margin-top:0.25rem;">
+        Add <%= completion.missingFields.slice(0, 4).join(', ') %><%= completion.missingFields.length > 4 ? '...' : '' %> so our matching engine can verify eligibility accurately.
+      </div>
+    </div>
+    <a href="/profile" class="btn btn-primary btn-sm">Update Profile</a>
+  </div>
+<% } %>
+
+<section class="section">
+  <div class="grid grid-4">
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.profileCompletion %>%</div>
+      <div class="stat-label">Profile Completion</div>
+      <div class="progress" style="margin-top:0.5rem;">
+        <div class="progress-bar" style="width:<%= metrics.profileCompletion %>%;"></div>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.matchingOpportunities %></div>
+      <div class="stat-label">Matching Opportunities</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.savedCount %></div>
+      <div class="stat-label">Saved Opportunities</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= metrics.applicationCount %></div>
+      <div class="stat-label">Tracked Applications</div>
+    </div>
+  </div>
+</section>
+
+<div class="grid grid-2 section">
+  <section class="card stack">
+    <div class="card-header" style="margin-bottom:0.25rem;">
+      <h2 class="card-title">Recommended for Your Profile</h2>
+      <a href="/opportunities" class="muted">Browse all</a>
+    </div>
+    <% if (recommended.length === 0) { %>
+      <p class="muted" style="margin:0;">Complete your student profile or browse opportunities to view personalized eligibility matches.</p>
+    <% } else { %>
+      <% recommended.forEach(function(item) { %>
+        <div style="padding:0.75rem 0;border-bottom:1px solid var(--border-color);">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <strong><a href="/opportunities/<%= item.opportunity._id %>"><%= item.opportunity.title %></a></strong>
+            <span class="badge <%= item.match.status === 'Eligible' ? 'badge-success' : 'badge-warning' %>">
+              <%= item.match.matchPercentage %>% &middot; <%= item.match.status %>
+            </span>
+          </div>
+          <div class="muted" style="font-size:0.85rem;"><%= item.opportunity.provider %> &middot; <%= item.opportunity.type %></div>
+          <div class="muted" style="font-size:0.83rem;margin-top:0.2rem;"><%= item.match.explanation %></div>
+        </div>
+      <% }); %>
+    <% } %>
+  </section>
+
+  <section class="stack">
+    <div class="card stack">
+      <div class="card-header" style="margin-bottom:0.25rem;">
+        <h2 class="card-title">Upcoming Deadlines (Next 14 Days)</h2>
+      </div>
+      <% if (upcomingDeadlines.length === 0) { %>
+        <p class="muted" style="margin:0;">No verified deadlines falling within the next 14 days.</p>
+      <% } else { %>
+        <% upcomingDeadlines.forEach(function(opp) { %>
+          <div class="row-wrap" style="justify-content:space-between;padding:0.45rem 0;border-bottom:1px solid var(--border-color);">
+            <div>
+              <a href="/opportunities/<%= opp._id %>"><strong><%= opp.title %></strong></a>
+              <div class="muted" style="font-size:0.83rem;"><%= opp.provider %></div>
+            </div>
+            <span class="badge badge-warning"><%= new Date(opp.deadline).toLocaleDateString('en-IN') %></span>
+          </div>
+        <% }); %>
+      <% } %>
+    </div>
+
+    <div class="card stack">
+      <div class="card-header" style="margin-bottom:0.25rem;">
+        <h2 class="card-title">Unread Messages &amp; Notifications</h2>
+        <a href="/notifications" class="muted">View all</a>
+      </div>
+      <div class="row-wrap">
+        <a href="/chat" class="btn btn-soft btn-sm">Unread Messages: <%= metrics.unreadMessages %></a>
+        <a href="/notifications" class="btn btn-secondary btn-sm">Unread Alerts: <%= metrics.unreadNotifications %></a>
+      </div>
+      <% if (recentNotifications.length > 0) { %>
+        <% recentNotifications.forEach(function(n) { %>
+          <div style="font-size:0.88rem;padding:0.4rem 0;border-bottom:1px solid var(--border-color);">
+            <strong><%= n.title %></strong>
+            <div class="muted" style="font-size:0.82rem;"><%= n.message %></div>
+          </div>
+        <% }); %>
+      <% } else { %>
+        <p class="muted" style="margin:0;">You are all caught up on notifications.</p>
+      <% } %>
+    </div>
+  </section>
+</div>
+
+<section class="card stack">
+  <div class="card-header" style="margin-bottom:0.25rem;">
+    <h2 class="card-title">Recently Added Verified Opportunities</h2>
+  </div>
+  <% if (recentlyAdded.length === 0) { %>
+    <p class="muted" style="margin:0;">No verified opportunities added yet.</p>
+  <% } else { %>
+    <div class="grid grid-2">
+      <% recentlyAdded.forEach(function(opp) { %>
+        <div style="padding:0.75rem;border:1px solid var(--border-color);border-radius:var(--radius-sm);">
+          <div class="row-wrap" style="justify-content:space-between;">
+            <span class="badge badge-primary"><%= opp.type %></span>
+            <span class="muted" style="font-size:0.8rem;"><%= opp.deadline ? new Date(opp.deadline).toLocaleDateString('en-IN') : 'Open' %></span>
+          </div>
+          <h3 style="margin:0.4rem 0 0.2rem;font-size:1rem;"><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></h3>
+          <div class="muted" style="font-size:0.85rem;"><%= opp.provider %></div>
+        </div>
+      <% }); %>
+    </div>
+  <% } %>
+</section>
