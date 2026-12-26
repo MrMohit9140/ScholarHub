@@ -1,82 +1,32 @@
 <% layout("/layouts/boilerplate") %>
 
-<main class="page">
+<div class="sh-container py-8" style="display:flex;justify-content:center;padding:64px 24px">
+    <div class="auth-card">
+        <span class="eyebrow">Account Recovery</span>
+        <h1 style="font-size:1.65rem;margin:6px 0 8px">Forgot your password?</h1>
+        <p class="text-sm secondary mb-6">Enter your registered email address and we will generate a secure password reset link (valid for 30 minutes).</p>
 
-    <section class="form-panel">
+        <% if (typeof smtpReady !== 'undefined' && !smtpReady) { %>
+            <div class="alert alert-warning text-sm">Email delivery (SMTP) is not configured on this environment yet. Reset tokens are logged server-side for development only.</div>
+        <% } %>
+        <% if (typeof message !== 'undefined' && message) { %>
+            <div class="alert alert-success"><%= message %></div>
+        <% } %>
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
 
-        <div class="form-container">
-
-            <div class="form-heading">
-
-                <p class="form-label">
-                    ACCOUNT RECOVERY
-                </p>
-
-                <h2>
-                    Forgot your password?
-                </h2>
-
-                <p>
-                    Enter your registered email address
-                    to recover your account.
-                </p>
-
+        <form method="POST" action="/home/forgot-password" style="display:flex;flex-direction:column;gap:16px">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="field">
+                <label for="email">Email Address</label>
+                <input class="input" type="email" id="email" name="email" placeholder="you@example.com" required>
             </div>
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Send Reset Link →</button>
+        </form>
 
-
-            <form
-                method="POST"
-                action="/home/forgot-password"
-            >
-
-                <div class="form-group">
-
-                    <label for="email">
-                        Email Address
-                        <span>*</span>
-                    </label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="you@example.com"
-                        required
-                    >
-
-                </div>
-
-
-                <button
-                    type="submit"
-                    class="submit-btn"
-                >
-
-                    <span>
-                        Continue
-                    </span>
-
-                    <span class="arrow">
-                        →
-                    </span>
-
-                </button>
-
-
-                <p class="form-footer">
-
-                    Remember your password?
-
-                    <a href="/home/login">
-                        Back to Login
-                    </a>
-
-                </p>
-
-            </form>
-
-        </div>
-
-    </section>
-
-</main>
+        <p class="text-sm secondary mt-6" style="text-align:center">
+            <a href="/home/login" style="color:var(--accent);font-weight:600">← Back to login</a>
+        </p>
+    </div>
+</div>

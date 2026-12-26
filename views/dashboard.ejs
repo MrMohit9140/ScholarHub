@@ -1,563 +1,233 @@
 <% layout("/layouts/boilerplate") %>
 
-<main class="dashboard-page">
-
-    <section class="dashboard-container">
-
-        <!-- ================= SIDEBAR ================= -->
-
-        <aside class="dashboard-sidebar">
-
-            <div class="sidebar-profile">
-
-                <div class="sidebar-avatar">
-                    <%= user.name.charAt(0).toUpperCase() %>
+<div class="sh-container-wide">
+    <div class="app-shell">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-user">
+                <span class="avatar"><%= dashboardUser.name.charAt(0).toUpperCase() %></span>
+                <div style="min-width:0">
+                    <div style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= dashboardUser.name %></div>
+                    <div class="text-xs muted">@<%= dashboardUser.username %></div>
                 </div>
-
-                <h3>
-                    <%= user.name %>
-                </h3>
-
-                <p>
-                    @<%= user.username %>
-                </p>
-
             </div>
-
-
-            <nav class="dashboard-nav">
-
-                <a href="/dashboard" class="active">
-                    <span>⌂</span>
-                    Dashboard
-                </a>
-
-                <a href="/profile">
-                    <span>👤</span>
-                    My Profile
-                </a>
-
-                <a href="/scholarships">
-                    <span>🎓</span>
-                    Scholarships
-                </a>
-
-                <a href="/internships">
-                    <span>💼</span>
-                    Internships
-                </a>
-
-                <a href="/saved">
-                    <span>🔖</span>
-                    Saved Opportunities
-                </a>
-
-                <a href="/applications">
-                    <span>📋</span>
-                    My Applications
-                </a>
-
-                <a href="/settings">
-                    <span>⚙️</span>
-                    Settings
-                </a>
-
+            <nav class="sidebar-nav" aria-label="Dashboard navigation">
+                <a href="/dashboard" class="active"><span class="nav-left">Overview</span></a>
+                <a href="/opportunities"><span class="nav-left">Opportunities</span></a>
+                <a href="/scholarships"><span class="nav-left">Scholarship Finder</span></a>
+                <a href="/saved"><span class="nav-left">Saved</span><span class="badge badge-neutral"><%= stats.saved %></span></a>
+                <a href="/applications"><span class="nav-left">Applications</span><span class="badge badge-neutral"><%= stats.applications %></span></a>
+                <a href="/messages"><span class="nav-left">Messages</span><% if (unreadMessages > 0) { %><span class="badge badge-rose"><%= unreadMessages %></span><% } %></a>
+                <a href="/notifications"><span class="nav-left">Notifications</span><% if (stats.unreadNotifications > 0) { %><span class="badge badge-rose"><%= stats.unreadNotifications %></span><% } %></a>
+                <a href="/community"><span class="nav-left">Community</span></a>
+                <a href="/profile"><span class="nav-left">My Profile</span></a>
+                <a href="/settings"><span class="nav-left">Settings</span></a>
+                <% if (dashboardUser.role === 'admin') { %>
+                    <a href="/admin"><span class="nav-left">Admin Console</span><span class="badge badge-accent">Admin</span></a>
+                <% } %>
+                <div class="divider" style="margin:10px 0"></div>
+                <form method="POST" action="/logout">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" style="color:var(--rose)">Log out</button>
+                </form>
             </nav>
-
-
-            <div class="sidebar-bottom">
-
-                <a href="/logout" class="sidebar-logout">
-                    <span>↪</span>
-                    Logout
-                </a>
-
-            </div>
-
         </aside>
 
-
-        <!-- ================= MAIN CONTENT ================= -->
-
-        <section class="dashboard-main">
-
-
-            <!-- HEADER -->
-
-            <div class="dashboard-top">
-
+        <!-- Main Workspace -->
+        <div style="display:flex;flex-direction:column;gap:24px;min-width:0">
+            <div class="flex justify-between items-center flex-wrap gap-4">
                 <div>
-
-                    <p class="dashboard-label">
-                        SCHOLARHUB DASHBOARD
-                    </p>
-
-                    <h1>
-                        Welcome back, <%= user.name.split(" ")[0] %> 👋
-                    </h1>
-
-                    <p class="dashboard-subtitle">
-                        Manage your profile and discover opportunities
-                        made for your journey.
-                    </p>
-
+                    <span class="eyebrow">Student Workspace</span>
+                    <h1 style="font-size:clamp(1.6rem,2.8vw,2.1rem);margin-top:4px">Welcome back, <%= dashboardUser.name.split(' ')[0] %></h1>
+                    <p class="text-sm secondary">Here is your personalized opportunity feed, saved bookmarks, and application progress.</p>
                 </div>
-
-
-                <a href="/profile/edit" class="edit-profile-btn">
-                    ✎ Edit Profile
-                </a>
-
+                <div class="flex gap-2 flex-wrap">
+                    <a href="/profile" class="btn btn-secondary">Edit Profile</a>
+                    <a href="/opportunities" class="btn btn-primary">Discover More →</a>
+                </div>
             </div>
 
-
-            <!-- ================= PROFILE COMPLETION ================= -->
-
-            <div class="profile-completion-card">
-
-                <div class="completion-content">
-
+            <!-- Profile Completion -->
+            <div class="card">
+                <div class="flex justify-between items-center flex-wrap gap-3 mb-3">
                     <div>
-
-                        <p class="completion-label">
-                            PROFILE COMPLETION
-                        </p>
-
-                        <h2>
-                            Complete your student profile
-                        </h2>
-
-                        <p>
-                            Add your academic and personal information
-                            to receive better opportunity recommendations.
-                        </p>
-
+                        <div class="text-xs muted" style="font-weight:600;text-transform:uppercase;letter-spacing:.06em">Profile Completion</div>
+                        <h2 style="font-size:18px;margin-top:2px"><%= completion.percentage >= 80 ? 'Great! Your matches are personalized.' : 'Add details to sharpen your eligibility matches' %></h2>
                     </div>
-
-
-                    <div class="completion-percentage">
-                        40%
-                    </div>
-
+                    <strong style="font-size:24px;color:var(--accent)"><%= completion.percentage %>%</strong>
                 </div>
-
-
-                <div class="progress-bar">
-
-                    <div
-                        class="progress-value"
-                        style="width: 40%;">
-                    </div>
-
+                <div class="progress-track mb-3">
+                    <div class="progress-fill" style="width:<%= completion.percentage %>%"></div>
                 </div>
-
-
-                <div class="completion-footer">
-
-                    <span>
-                        Add your academic details to improve your matches.
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <span class="text-xs muted">
+                        <% if (completion.missingFields && completion.missingFields.length > 0) { %>
+                            Missing: <%= completion.missingFields.slice(0, 4).join(', ') %><%= completion.missingFields.length > 4 ? ' +' + (completion.missingFields.length - 4) + ' more' : '' %>
+                        <% } else { %>
+                            All key eligibility fields are filled!
+                        <% } %>
                     </span>
-
-                    <a href="/profile/edit">
-                        Complete Profile →
-                    </a>
-
+                    <a href="/profile" class="text-sm" style="color:var(--accent);font-weight:600">Complete profile →</a>
                 </div>
-
             </div>
 
-
-            <!-- ================= QUICK STATS ================= -->
-
-            <div class="stats-grid">
-
-                <div class="stat-card">
-
-                    <div class="stat-icon scholarship-icon">
-                        🎓
-                    </div>
-
-                    <div>
-                        <p>
-                            Recommended
-                        </p>
-
-                        <h2>
-                            12
-                        </h2>
-
-                    </div>
-
+            <!-- Quick Stats -->
+            <div class="grid-4">
+                <div class="card">
+                    <span class="text-xs muted" style="font-weight:600">Strong Matches</span>
+                    <div style="font-size:28px;font-weight:800;margin-top:4px"><%= stats.recommended %></div>
+                    <a href="/opportunities?sort=match" class="text-xs" style="color:var(--accent)">View ranked →</a>
                 </div>
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon internship-icon">
-                        💼
-                    </div>
-
-                    <div>
-                        <p>
-                            Internships
-                        </p>
-
-                        <h2>
-                            8
-                        </h2>
-
-                    </div>
-
+                <div class="card">
+                    <span class="text-xs muted" style="font-weight:600">Saved Bookmarks</span>
+                    <div style="font-size:28px;font-weight:800;margin-top:4px"><%= stats.saved %></div>
+                    <a href="/saved" class="text-xs" style="color:var(--accent)">Open saved →</a>
                 </div>
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon saved-icon">
-                        🔖
-                    </div>
-
-                    <div>
-                        <p>
-                            Saved
-                        </p>
-
-                        <h2>
-                            5
-                        </h2>
-
-                    </div>
-
+                <div class="card">
+                    <span class="text-xs muted" style="font-weight:600">Tracked Applications</span>
+                    <div style="font-size:28px;font-weight:800;margin-top:4px"><%= stats.applications %></div>
+                    <a href="/applications" class="text-xs" style="color:var(--accent)">Manage tracker →</a>
                 </div>
-
-
-                <div class="stat-card">
-
-                    <div class="stat-icon application-icon">
-                        📋
-                    </div>
-
-                    <div>
-                        <p>
-                            Applications
-                        </p>
-
-                        <h2>
-                            3
-                        </h2>
-
-                    </div>
-
+                <div class="card">
+                    <span class="text-xs muted" style="font-weight:600">Unread Alerts</span>
+                    <div style="font-size:28px;font-weight:800;margin-top:4px"><%= stats.unreadNotifications %></div>
+                    <a href="/notifications" class="text-xs" style="color:var(--accent)">View alerts →</a>
                 </div>
-
             </div>
 
-
-            <!-- ================= PROFILE + OPPORTUNITIES ================= -->
-
-            <div class="dashboard-columns">
-
-
-                <!-- PERSONAL INFORMATION -->
-
-                <div class="dashboard-section">
-
-                    <div class="section-heading">
-
-                        <div>
-
-                            <p class="section-label">
-                                YOUR PROFILE
-                            </p>
-
-                            <h2>
-                                Personal Information
-                            </h2>
-
-                        </div>
-
-                        <a href="/profile/edit">
-                            Edit
-                        </a>
-
+            <!-- Recommended Opportunities -->
+            <section>
+                <div class="flex justify-between items-center mb-4">
+                    <h2 style="font-size:19px">Recommended for you</h2>
+                    <a href="/opportunities?sort=match" class="btn btn-ghost btn-sm">See all →</a>
+                </div>
+                <% if (recommended && recommended.length > 0) { %>
+                    <div class="grid-3">
+                        <% recommended.forEach(item => { %>
+                            <article class="card card-hover opp-card">
+                                <div class="opp-card-top">
+                                    <span class="badge badge-accent"><%= item.opportunity.type %></span>
+                                    <button type="button" class="save-toggle <%= item.isSaved ? 'saved' : '' %>" data-save-opp="<%= item.opportunity._id %>" aria-label="Save opportunity" aria-pressed="<%= item.isSaved %>">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="<%= item.isSaved ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                                    </button>
+                                </div>
+                                <h3 style="font-size:15.5px"><a href="/opportunities/<%= item.opportunity._id %>"><%= item.opportunity.title %></a></h3>
+                                <div class="text-xs muted"><%= item.opportunity.provider %></div>
+                                <div class="match-bar-wrap">
+                                    <div class="match-bar"><div class="match-bar-fill" style="width:<%= item.match.score %>%"></div></div>
+                                    <span class="text-xs" style="font-weight:700"><%= item.match.score %>%</span>
+                                </div>
+                                <div>
+                                    <% const stClass = item.match.eligibilityStatus === 'likely_eligible' ? 'badge-emerald' : (item.match.eligibilityStatus === 'not_eligible' ? 'badge-rose' : 'badge-amber'); %>
+                                    <span class="badge <%= stClass %>"><%= item.match.eligibilityLabel %></span>
+                                </div>
+                                <div class="opp-card-footer mt-2">
+                                    <a href="/opportunities/<%= item.opportunity._id %>" class="btn btn-secondary btn-sm">Details</a>
+                                    <a href="<%= item.opportunity.officialLink %>" target="_blank" rel="noopener noreferrer" class="text-xs" style="color:var(--accent);font-weight:600">Apply ↗</a>
+                                </div>
+                            </article>
+                        <% }) %>
                     </div>
-
-
-                    <div class="information-list">
-
-                        <div class="information-item">
-
-                            <span class="information-icon">
-                                👤
-                            </span>
-
-                            <div>
-                                <small>
-                                    Full Name
-                                </small>
-
-                                <p>
-                                    <%= user.name %>
-                                </p>
-                            </div>
-
-                        </div>
-
-
-                        <div class="information-item">
-
-                            <span class="information-icon">
-                                ✉️
-                            </span>
-
-                            <div>
-                                <small>
-                                    Email
-                                </small>
-
-                                <p>
-                                    <%= user.email %>
-                                </p>
-                            </div>
-
-                        </div>
-
-
-                        <div class="information-item">
-
-                            <span class="information-icon">
-                                @
-                            </span>
-
-                            <div>
-                                <small>
-                                    Username
-                                </small>
-
-                                <p>
-                                    @<%= user.username %>
-                                </p>
-                            </div>
-
-                        </div>
-
+                <% } else { %>
+                    <div class="empty-state">
+                        <h3>No opportunities loaded yet</h3>
+                        <p>Check back soon or ask an administrator to seed verified opportunities.</p>
                     </div>
+                <% } %>
+            </section>
 
+            <!-- Deadlines + Applications + Notifications -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 style="font-size:16.5px">Upcoming Deadlines</h3>
+                        <a href="/opportunities?sort=deadline" class="text-xs" style="color:var(--accent);font-weight:600">All →</a>
+                    </div>
+                    <% if (upcomingDeadlines && upcomingDeadlines.length > 0) { %>
+                        <div class="flex" style="flex-direction:column;gap:10px">
+                            <% upcomingDeadlines.forEach(opp => { %>
+                                <a href="/opportunities/<%= opp._id %>" class="flex justify-between items-center gap-3" style="padding:10px;border:1px solid var(--border);border-radius:10px">
+                                    <div style="min-width:0">
+                                        <div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= opp.title %></div>
+                                        <div class="text-xs muted"><%= opp.provider %></div>
+                                    </div>
+                                    <span class="badge badge-amber"><%= new Date(opp.deadline).toLocaleDateString('en-IN') %></span>
+                                </a>
+                            <% }) %>
+                        </div>
+                    <% } else { %>
+                        <p class="text-sm muted">No fixed upcoming deadlines listed. Most curated portals have annual rolling cycles — check individual detail pages.</p>
+                    <% } %>
                 </div>
 
-
-                <!-- ACADEMIC PROFILE -->
-
-                <div class="dashboard-section">
-
-                    <div class="section-heading">
-
-                        <div>
-
-                            <p class="section-label">
-                                EDUCATION
-                            </p>
-
-                            <h2>
-                                Academic Profile
-                            </h2>
-
-                        </div>
-
-                        <a href="/profile/edit">
-                            Add
-                        </a>
-
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 style="font-size:16.5px">Recent Applications</h3>
+                        <a href="/applications" class="text-xs" style="color:var(--accent);font-weight:600">Tracker →</a>
                     </div>
-
-
-                    <div class="empty-academic">
-
-                        <div class="empty-icon">
-                            🎓
+                    <% if (applications && applications.length > 0) { %>
+                        <div class="flex" style="flex-direction:column;gap:10px">
+                            <% applications.forEach(app => { %>
+                                <a href="/applications" class="flex justify-between items-center gap-3" style="padding:10px;border:1px solid var(--border);border-radius:10px">
+                                    <div style="min-width:0">
+                                        <div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= app.opportunityId.title %></div>
+                                        <div class="text-xs muted">Updated <%= new Date(app.updatedAt).toLocaleDateString('en-IN') %></div>
+                                    </div>
+                                    <span class="badge badge-accent"><%= app.status %></span>
+                                </a>
+                            <% }) %>
                         </div>
-
-                        <h3>
-                            Complete your academic profile
-                        </h3>
-
-                        <p>
-                            Add your college, course, branch and
-                            academic information.
-                        </p>
-
-                        <a href="/profile/edit">
-                            Add Academic Details →
-                        </a>
-
-                    </div>
-
+                    <% } else { %>
+                        <p class="text-sm muted mb-3">You are not tracking any applications yet.</p>
+                        <a href="/opportunities" class="btn btn-secondary btn-sm">Find opportunities to track</a>
+                    <% } %>
                 </div>
-
             </div>
 
-
-            <!-- ================= RECOMMENDED OPPORTUNITIES ================= -->
-
-            <div class="dashboard-section opportunities-section">
-
-                <div class="section-heading">
-
-                    <div>
-
-                        <p class="section-label">
-                            DISCOVER
-                        </p>
-
-                        <h2>
-                            Recommended Opportunities
-                        </h2>
-
+            <!-- Notifications + Community Activity -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 style="font-size:16.5px">Notifications</h3>
+                        <a href="/notifications" class="text-xs" style="color:var(--accent);font-weight:600">View all →</a>
                     </div>
-
-                    <a href="/scholarships">
-                        View All →
-                    </a>
-
+                    <% if (notifications && notifications.length > 0) { %>
+                        <div class="flex" style="flex-direction:column;gap:8px">
+                            <% notifications.slice(0, 4).forEach(n => { %>
+                                <a href="<%= n.link || '/notifications' %>" style="padding:10px;border-radius:10px;border:1px solid var(--border);background:<%= n.read ? 'transparent' : 'var(--accent-soft)' %>">
+                                    <div style="font-weight:600;font-size:13px"><%= n.title %></div>
+                                    <% if (n.body) { %><div class="text-xs muted mt-2" style="margin-top:2px"><%= n.body %></div><% } %>
+                                </a>
+                            <% }) %>
+                        </div>
+                    <% } else { %>
+                        <p class="text-sm muted">You are all caught up.</p>
+                    <% } %>
                 </div>
 
-
-                <div class="opportunity-grid">
-
-
-                    <article class="opportunity-card">
-
-                        <div class="opportunity-top">
-
-                            <span class="opportunity-type scholarship">
-                                SCHOLARSHIP
-                            </span>
-
-                            <button class="save-btn">
-                                ♡
-                            </button>
-
+                <div class="card">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 style="font-size:16.5px">Community Activity</h3>
+                        <a href="/community" class="text-xs" style="color:var(--accent);font-weight:600">Open feed →</a>
+                    </div>
+                    <% if (recentPosts && recentPosts.length > 0) { %>
+                        <div class="flex" style="flex-direction:column;gap:10px">
+                            <% recentPosts.forEach(p => { %>
+                                <a href="/community" style="padding:10px;border-radius:10px;border:1px solid var(--border)">
+                                    <div class="flex justify-between items-center">
+                                        <strong class="text-sm"><%= p.authorId ? p.authorId.name : 'Student' %></strong>
+                                        <span class="badge badge-neutral"><%= p.category %></span>
+                                    </div>
+                                    <p class="text-xs secondary mt-2" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= p.title || p.content %></p>
+                                </a>
+                            <% }) %>
                         </div>
-
-                        <h3>
-                            National Scholarship Program
-                        </h3>
-
-                        <p>
-                            Financial support for eligible
-                            undergraduate students.
-                        </p>
-
-                        <div class="opportunity-meta">
-
-                            <span>
-                                🎓 Undergraduate
-                            </span>
-
-                            <span>
-                                🇮🇳 India
-                            </span>
-
-                        </div>
-
-                        <a href="#">
-                            View Opportunity →
-                        </a>
-
-                    </article>
-
-
-                    <article class="opportunity-card">
-
-                        <div class="opportunity-top">
-
-                            <span class="opportunity-type internship">
-                                INTERNSHIP
-                            </span>
-
-                            <button class="save-btn">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <h3>
-                            Software Development Internship
-                        </h3>
-
-                        <p>
-                            Gain practical experience by working
-                            on real-world projects.
-                        </p>
-
-                        <div class="opportunity-meta">
-
-                            <span>
-                                💻 Technology
-                            </span>
-
-                            <span>
-                                🌐 Remote
-                            </span>
-
-                        </div>
-
-                        <a href="#">
-                            View Opportunity →
-                        </a>
-
-                    </article>
-
-
-                    <article class="opportunity-card">
-
-                        <div class="opportunity-top">
-
-                            <span class="opportunity-type competition">
-                                COMPETITION
-                            </span>
-
-                            <button class="save-btn">
-                                ♡
-                            </button>
-
-                        </div>
-
-                        <h3>
-                            Student Innovation Challenge
-                        </h3>
-
-                        <p>
-                            Showcase your ideas and compete with
-                            students across the country.
-                        </p>
-
-                        <div class="opportunity-meta">
-
-                            <span>
-                                🚀 Innovation
-                            </span>
-
-                            <span>
-                                🏆 Competition
-                            </span>
-
-                        </div>
-
-                        <a href="#">
-                            View Opportunity →
-                        </a>
-
-                    </article>
-
-
+                    <% } else { %>
+                        <p class="text-sm muted mb-3">No posts yet. Start a conversation with fellow students!</p>
+                        <a href="/community" class="btn btn-secondary btn-sm">Go to Community</a>
+                    <% } %>
                 </div>
-
             </div>
-
-
-        </section>
-
-    </section>
-
-</main>
+        </div>
+    </div>
+</div>

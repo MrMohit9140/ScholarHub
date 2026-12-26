@@ -1,0 +1,43 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="sh-container py-8">
+    <div class="page-header" style="padding-top:8px">
+        <div>
+            <span class="eyebrow">Bookmarks</span>
+            <h1>Saved Opportunities</h1>
+            <p class="text-sm secondary">Keep your shortlist organized and promote items directly into your application tracker.</p>
+        </div>
+        <a href="/opportunities" class="btn btn-primary btn-sm">Discover More →</a>
+    </div>
+
+    <% if (!savedItems || savedItems.length === 0) { %>
+        <div class="empty-state">
+            <h3>No saved opportunities yet</h3>
+            <p>Click the bookmark button on any scholarship, internship, or hackathon to save it here.</p>
+            <a href="/opportunities" class="btn btn-primary">Browse Opportunities</a>
+        </div>
+    <% } else { %>
+        <div class="grid-3">
+            <% savedItems.forEach(item => { const opp = item.opportunityId; const st = statusMap[opp._id.toString()]; %>
+                <article class="card opp-card">
+                    <div class="opp-card-top">
+                        <span class="badge badge-accent"><%= opp.type %></span>
+                        <% if (st) { %><span class="badge badge-sky"><%= st %></span><% } %>
+                    </div>
+                    <h3><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></h3>
+                    <p class="text-xs muted" style="margin-top:-6px"><%= opp.provider %></p>
+                    <div class="opp-meta">
+                        <span><%= opp.deadline ? 'Due ' + new Date(opp.deadline).toLocaleDateString('en-IN') : 'Check portal' %></span>
+                    </div>
+                    <div class="opp-card-footer flex-wrap">
+                        <a href="/opportunities/<%= opp._id %>" class="btn btn-secondary btn-sm">Track / Open</a>
+                        <form method="POST" action="/saved/<%= opp._id %>/remove">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                        </form>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    <% } %>
+</div>

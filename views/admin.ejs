@@ -1,0 +1,262 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="sh-container-wide py-8">
+    <div class="page-header" style="padding-top:8px">
+        <div>
+            <span class="eyebrow">RBAC Protected</span>
+            <h1>Admin Console</h1>
+            <p class="text-sm secondary">Manage opportunities, discovery sources, moderation reports, users, and platform health.</p>
+        </div>
+        <form method="POST" action="/admin/discovery/run">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button type="submit" class="btn btn-primary btn-sm">Run Discovery Pipeline Now</button>
+        </form>
+    </div>
+
+    <div class="tabs">
+        <a href="/admin?tab=overview" class="tab-link <%= tab === 'overview' ? 'active' : '' %>">Overview</a>
+        <a href="/admin?tab=opportunities" class="tab-link <%= tab === 'opportunities' ? 'active' : '' %>">Opportunities</a>
+        <a href="/admin?tab=review" class="tab-link <%= tab === 'review' ? 'active' : '' %>">Review Queue <span class="badge badge-amber"><%= stats.pendingReview %></span></a>
+        <a href="/admin?tab=discovery" class="tab-link <%= tab === 'discovery' ? 'active' : '' %>">Sources &amp; Logs</a>
+        <a href="/admin?tab=reports" class="tab-link <%= tab === 'reports' ? 'active' : '' %>">Reports <span class="badge badge-rose"><%= stats.openReports %></span></a>
+        <a href="/admin?tab=users" class="tab-link <%= tab === 'users' ? 'active' : '' %>">Users</a>
+    </div>
+
+    <% if (tab === 'overview') { %>
+        <div class="grid-4 mb-6">
+            <div class="card"><span class="text-xs muted">Total Users</span><div style="font-size:28px;font-weight:800"><%= stats.users %></div></div>
+            <div class="card"><span class="text-xs muted">Verified Opportunities</span><div style="font-size:28px;font-weight:800"><%= stats.verifiedOpportunities %></div></div>
+            <div class="card"><span class="text-xs muted">Pending Review</span><div style="font-size:28px;font-weight:800"><%= stats.pendingReview %></div></div>
+            <div class="card"><span class="text-xs muted">Applications Tracked</span><div style="font-size:28px;font-weight:800"><%= stats.applications %></div></div>
+        </div>
+        <div class="card">
+            <h2 style="font-size:17px;margin-bottom:12px">System Health</h2>
+            <div class="flex flex-wrap gap-3">
+                <span class="badge <%= stats.dbReady ? 'badge-emerald' : 'badge-rose' %>">MongoDB: <%= stats.dbReady ? 'Connected' : 'Disconnected' %></span>
+                <span class="badge badge-neutral">Uptime: <%= stats.uptimeMinutes %> min</span>
+                <span class="badge badge-neutral">Memory RSS: <%= stats.memoryMB %> MB</span>
+                <a href="/health" class="badge badge-accent">/health JSON ↗</a>
+            </div>
+        </div>
+    <% } %>
+
+    <% if (tab === 'opportunities') { %>
+        <div class="card mb-6">
+            <h2 style="font-size:17px;margin-bottom:14px">Add Opportunity Manually</h2>
+            <form method="POST" action="/admin/opportunities" class="form-grid">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="field"><label>Title</label><input class="input" name="title" required></div>
+                <div class="field"><label>Provider</label><input class="input" name="provider" required></div>
+                <div class="field">
+                    <label>Type</label>
+                    <select class="select" name="type">
+                        <% ['scholarship','internship','fellowship','course','hackathon','competition','research','leadership'].forEach(t => { %>
+                            <option value="<%= t %>"><%= t %></option>
+                        <% }) %>
+                    </select>
+                </div>
+                <div class="field"><label>Official URL</label><input class="input" type="url" name="officialLink" placeholder="https://..." required></div>
+                <div class="field span-2"><label>Description</label><textarea class="textarea" name="description" required style="min-height:76px"></textarea></div>
+                <div class="field"><label>Education Levels (comma separated)</label><input class="input" name="educationLevels" placeholder="Undergraduate, Postgraduate"></div>
+                <div class="field"><label>Fields (comma separated)</label><input class="input" name="fields" placeholder="Engineering, Science"></div>
+                <div class="field"><label>States (comma separated)</label><input class="input" name="states" placeholder="All India"></div>
+                <div class="field"><label>Deadline (optional)</label><input class="input" type="date" name="deadline"></div>
+                <div class="field"><label>Max Income ₹ (optional)</label><input class="input" type="number" name="maxIncome"></div>
+                <div class="field"><label>Benefit Summary</label><input class="input" name="benefitSummary" placeholder="e.g. ₹50,000 per year"></div>
+                <div class="flex gap-4 items-center">
+                    <label class="checkbox-row"><input type="checkbox" name="verified" checked> Publish as verified</label>
+                    <label class="checkbox-row"><input type="checkbox" name="featured"> Featured</label>
+                </div>
+                <div style="text-align:right"><button type="submit" class="btn btn-primary">Create Opportunity</button></div>
+            </form>
+        </div>
+
+        <div class="table-wrap">
+            <table class="sh-table">
+                <thead><tr><th>Title</th><th>Type</th><th>Source</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody>
+                    <% opportunities.forEach(o => { %>
+                        <tr>
+                            <td><strong><%= o.title %></strong><div class="text-xs muted"><%= o.provider %></div></td>
+                            <td><span class="badge badge-neutral"><%= o.type %></span></td>
+                            <td class="text-xs"><%= o.source %></td>
+                            <td><span class="badge <%= o.verified ? 'badge-emerald' : 'badge-amber' %>"><%= o.reviewStatus %></span></td>
+                            <td>
+                                <div class="flex gap-2">
+                                    <form method="POST" action="/admin/opportunities/<%= o._id %>/review">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <input type="hidden" name="action" value="feature">
+                                        <button type="submit" class="btn btn-secondary btn-sm"><%= o.featured ? 'Unfeature' : 'Feature' %></button>
+                                    </form>
+                                    <form method="POST" action="/admin/opportunities/<%= o._id %>/delete">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+
+    <% if (tab === 'review') { %>
+        <% if (!reviewQueue || reviewQueue.length === 0) { %>
+            <div class="empty-state"><h3>Review queue is clear</h3><p>All discovered opportunities have been verified or rejected.</p></div>
+        <% } else { %>
+            <div class="flex" style="flex-direction:column;gap:14px">
+                <% reviewQueue.forEach(item => { %>
+                    <div class="card">
+                        <div class="flex justify-between items-center flex-wrap gap-3 mb-2">
+                            <div>
+                                <span class="badge badge-amber"><%= item.reviewStatus %></span>
+                                <h3 style="font-size:16px;margin-top:6px"><%= item.title %></h3>
+                                <p class="text-xs muted"><%= item.provider %> · Source: <%= item.source %></p>
+                            </div>
+                            <a href="<%= item.officialLink %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Check Official Link ↗</a>
+                        </div>
+                        <% if (item.reviewNotes) { %><div class="alert alert-warning text-xs mb-3"><%= item.reviewNotes %></div><% } %>
+                        <p class="text-sm secondary mb-3"><%= item.description %></p>
+                        <div class="flex gap-2">
+                            <form method="POST" action="/admin/opportunities/<%= item._id %>/review">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="hidden" name="action" value="approve">
+                                <button type="submit" class="btn btn-success btn-sm">Verify &amp; Publish</button>
+                            </form>
+                            <form method="POST" action="/admin/opportunities/<%= item._id %>/review">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <input type="hidden" name="action" value="reject">
+                                <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                            </form>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    <% } %>
+
+    <% if (tab === 'discovery') { %>
+        <div class="card mb-6">
+            <h2 style="font-size:17px;margin-bottom:14px">Configure Discovery Source</h2>
+            <form method="POST" action="/admin/sources" class="form-grid">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="field"><label>Source Name</label><input class="input" name="name" required></div>
+                <div class="field"><label>Feed / API URL</label><input class="input" type="url" name="url" placeholder="https://example.org/feed/" required></div>
+                <div class="field">
+                    <label>Kind</label>
+                    <select class="select" name="kind">
+                        <option value="rss">RSS / Atom Feed</option>
+                        <option value="json_api">JSON API</option>
+                        <option value="html_feed">Public HTML Listing</option>
+                        <option value="manual">Manual Only</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label>Default Type</label>
+                    <select class="select" name="defaultType">
+                        <% ['scholarship','internship','fellowship','course','hackathon','competition','research','leadership'].forEach(t => { %><option value="<%= t %>"><%= t %></option><% }) %>
+                    </select>
+                </div>
+                <div class="field span-2"><label>Terms / Access Notes</label><input class="input" name="termsNote" placeholder="Verify feed terms and robots policy"></div>
+                <div><button type="submit" class="btn btn-primary">Add Source</button></div>
+            </form>
+        </div>
+
+        <h3 style="font-size:16px" class="mb-3">Configured Sources</h3>
+        <div class="table-wrap mb-6">
+            <table class="sh-table">
+                <thead><tr><th>Name</th><th>Kind</th><th>Status</th><th>Last Run</th><th>Last Error</th></tr></thead>
+                <tbody>
+                    <% sources.forEach(s => { %>
+                        <tr>
+                            <td><strong><%= s.name %></strong><div class="text-xs muted"><%= s.url %></div></td>
+                            <td><span class="badge badge-neutral"><%= s.kind %></span></td>
+                            <td><span class="badge <%= s.status === 'healthy' ? 'badge-emerald' : (s.status === 'unavailable' ? 'badge-rose' : 'badge-amber') %>"><%= s.status %></span></td>
+                            <td class="text-xs"><%= s.lastRunAt ? new Date(s.lastRunAt).toLocaleString('en-IN') : 'Never' %></td>
+                            <td class="text-xs muted"><%= s.lastError || '—' %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+
+        <h3 style="font-size:16px" class="mb-3">Recent Pipeline Logs</h3>
+        <div class="table-wrap">
+            <table class="sh-table">
+                <thead><tr><th>Source</th><th>Status</th><th>Fetched</th><th>New</th><th>Dupes</th><th>Flagged</th><th>Error</th></tr></thead>
+                <tbody>
+                    <% logs.forEach(l => { %>
+                        <tr>
+                            <td><%= l.sourceName %></td>
+                            <td><span class="badge <%= l.status === 'success' ? 'badge-emerald' : (l.status === 'failed' ? 'badge-rose' : 'badge-amber') %>"><%= l.status %></span></td>
+                            <td><%= l.fetchedCount %></td>
+                            <td><%= l.insertedCount %></td>
+                            <td><%= l.duplicateCount %></td>
+                            <td><%= l.flaggedCount %></td>
+                            <td class="text-xs muted"><%= l.errorMessage || '—' %></td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+
+    <% if (tab === 'reports') { %>
+        <div class="table-wrap mb-6">
+            <table class="sh-table">
+                <thead><tr><th>Target</th><th>Reason</th><th>Reporter</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    <% if (!reports || reports.length === 0) { %>
+                        <tr><td colspan="5" class="muted">No reports submitted.</td></tr>
+                    <% } else { %>
+                        <% reports.forEach(r => { %>
+                            <tr>
+                                <td><span class="badge badge-neutral"><%= r.targetType %></span><div class="text-xs muted"><%= r.targetId %></div></td>
+                                <td><%= r.reason %></td>
+                                <td class="text-xs"><%= r.reporterId ? '@' + r.reporterId.username : 'Unknown' %></td>
+                                <td><span class="badge <%= r.status === 'open' ? 'badge-rose' : 'badge-emerald' %>"><%= r.status %></span></td>
+                                <td>
+                                    <% if (r.status === 'open') { %>
+                                        <form method="POST" action="/admin/reports/<%= r._id %>/resolve" class="flex gap-2 items-center flex-wrap">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <label class="text-xs"><input type="checkbox" name="hideTarget"> Hide post</label>
+                                            <button type="submit" name="status" value="resolved" class="btn btn-success btn-sm">Resolve</button>
+                                            <button type="submit" name="status" value="dismissed" class="btn btn-secondary btn-sm">Dismiss</button>
+                                        </form>
+                                    <% } else { %><span class="text-xs muted">Done</span><% } %>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+
+    <% if (tab === 'users') { %>
+        <div class="table-wrap">
+            <table class="sh-table">
+                <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    <% users.forEach(u => { %>
+                        <tr>
+                            <td><strong><%= u.name %></strong><div class="text-xs muted">@<%= u.username %></div></td>
+                            <td class="text-xs"><%= u.email %></td>
+                            <td><span class="badge badge-accent"><%= u.role %></span></td>
+                            <td><span class="badge <%= u.isSuspended ? 'badge-rose' : 'badge-emerald' %>"><%= u.isSuspended ? 'Suspended' : 'Active' %></span></td>
+                            <td>
+                                <% if (u._id.toString() !== user.id) { %>
+                                    <form method="POST" action="/admin/users/<%= u._id %>/suspend">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn <%= u.isSuspended ? 'btn-success' : 'btn-danger' %> btn-sm"><%= u.isSuspended ? 'Reinstate' : 'Suspend' %></button>
+                                    </form>
+                                <% } else { %><span class="text-xs muted">You</span><% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } %>
+</div>

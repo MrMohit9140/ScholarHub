@@ -5,7 +5,16 @@ const opportunitySchema = new mongoose.Schema(
         title: {
             type: String,
             required: true,
-            trim: true
+            trim: true,
+            maxlength: 220
+        },
+
+        slug: {
+            type: String,
+            trim: true,
+            lowercase: true,
+            index: true,
+            sparse: true
         },
 
         type: {
@@ -17,76 +26,199 @@ const opportunitySchema = new mongoose.Schema(
                 "competition",
                 "hackathon",
                 "fellowship",
+                "research",
                 "leadership"
             ],
-            required: true
+            required: true,
+            index: true
         },
 
         provider: {
             type: String,
-            required: true
+            required: true,
+            trim: true,
+            maxlength: 160
         },
 
         description: {
             type: String,
-            required: true
+            required: true,
+            trim: true
         },
 
-        educationLevels: [String],
+        eligibilitySummary: {
+            type: String,
+            trim: true,
+            default: ""
+        },
 
-        fields: [String],
+        benefitSummary: {
+            type: String,
+            trim: true,
+            default: ""
+        },
 
-        courses: [String],
+        amount: {
+            type: Number,
+            default: null,
+            min: 0
+        },
 
-        states: [String],
+        currency: {
+            type: String,
+            default: "INR"
+        },
 
-        categories: [String],
+        educationLevels: { type: [String], default: [] },
+
+        fields: { type: [String], default: [] },
+
+        courses: { type: [String], default: [] },
+
+        states: { type: [String], default: [] },
+
+        location: {
+            type: String,
+            trim: true,
+            default: "All India"
+        },
+
+        institutionTypes: { type: [String], default: [] },
+
+        categories: { type: [String], default: [] },
+
+        tags: { type: [String], default: [] },
 
         minPercentage: {
             type: Number,
-            default: 0
+            default: 0,
+            min: 0,
+            max: 100
         },
 
         minCGPA: {
             type: Number,
-            default: 0
+            default: 0,
+            min: 0,
+            max: 10
         },
 
         maxIncome: {
             type: Number,
-            default: null
+            default: null,
+            min: 0
+        },
+
+        specialEligibility: {
+            disabilityRequired: { type: Boolean, default: false },
+            firstGenerationOnly: { type: Boolean, default: false },
+            girlStudentOnly: { type: Boolean, default: false },
+            ruralOnly: { type: Boolean, default: false },
+            minorityOnly: { type: Boolean, default: false },
+            defenceWardOnly: { type: Boolean, default: false },
+            orphanOnly: { type: Boolean, default: false },
+            singleParentOnly: { type: Boolean, default: false }
         },
 
         startDate: Date,
 
-        deadline: Date,
+        deadline: {
+            type: Date,
+            index: true
+        },
 
         officialLink: {
             type: String,
-            required: true
+            required: true,
+            trim: true
         },
 
-        requiredDocuments: [String],
+        requiredDocuments: { type: [String], default: [] },
 
-        source: String,
+        // Source & verification tracking
+        source: {
+            type: String,
+            trim: true,
+            default: "Manual Entry"
+        },
+
+        sourceId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "OpportunitySource",
+            default: null
+        },
+
+        sourceUrl: {
+            type: String,
+            trim: true,
+            default: ""
+        },
+
+        fingerprint: {
+            type: String,
+            unique: true,
+            sparse: true
+        },
 
         verified: {
             type: Boolean,
-            default: false
+            default: false,
+            index: true
+        },
+
+        reviewStatus: {
+            type: String,
+            enum: ["approved", "pending", "flagged", "rejected"],
+            default: "pending",
+            index: true
+        },
+
+        reviewNotes: {
+            type: String,
+            default: ""
+        },
+
+        lastCheckedAt: {
+            type: Date,
+            default: Date.now
+        },
+
+        isExpired: {
+            type: Boolean,
+            default: false,
+            index: true
         },
 
         featured: {
             type: Boolean,
-            default: false
+            default: false,
+            index: true
+        },
+
+        viewCount: {
+            type: Number,
+            default: 0
+        },
+
+        createdBy: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null
         }
     },
-
     {
         timestamps: true
     }
 );
 
-module.exports = mongoose.model(
-    "Opportunity",
-    opportunitySchema
-);
+opportunitySchema.index({
+    title: "text",
+    provider: "text",
+    description: "text",
+    fields: "text",
+    tags: "text"
+});
+opportunitySchema.index({ verified: 1, isExpired: 1, type: 1, deadline: 1 });
+opportunitySchema.index({ reviewStatus: 1, createdAt: -1 });
+
+module.exports = mongoose.model("Opportunity", opportunitySchema);

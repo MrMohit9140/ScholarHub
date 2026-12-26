@@ -1,0 +1,13 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="sh-container" style="padding:80px 24px">
+    <div class="empty-state" style="max-width:560px;margin:0 auto">
+        <div class="badge badge-rose mb-3">Error <%= typeof statusCode !== 'undefined' ? statusCode : 500 %></div>
+        <h1><%= typeof title !== 'undefined' ? title : 'Something went wrong' %></h1>
+        <p><%= typeof message !== 'undefined' ? message : 'An unexpected error occurred.' %></p>
+        <div class="flex flex-wrap gap-3" style="justify-content:center">
+            <a href="/" class="btn btn-primary">Go Home</a>
+            <a href="/dashboard" class="btn btn-secondary">Dashboard</a>
+        </div>
+    </div>
+</div>

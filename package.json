@@ -1,25 +1,45 @@
-
 {
   "name": "scholarshub",
-  "version": "1.0.0",
-  "description": "ScholarHub - Student Scholarship Platform",
+  "version": "2.0.0",
+  "description": "ScholarHub - Educational Opportunity Discovery Platform",
   "main": "scholarHub.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node scholarHub.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node --watch scholarHub.js",
+    "seed": "node scripts/seed.js",
+    "discover": "node scripts/discover.js",
+    "test": "node --test tests/*.test.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "scholarships",
+    "internships",
+    "fellowships",
+    "students",
+    "education",
+    "opportunities"
+  ],
+  "author": "Mohit Kashyap",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
     "bcrypt": "^6.0.0",
+    "cheerio": "^1.2.0",
+    "compression": "^1.8.2",
     "connect-mongo": "^6.0.0",
     "dotenv": "^18.0.5",
     "ejs": "^6.0.1",
     "ejs-mate": "^4.0.0",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
-    "mongoose": "^9.11.0"
+    "helmet": "^9.0.0",
+    "mongoose": "^9.11.0",
+    "node-cron": "^4.6.2",
+    "nodemailer": "^11.4.0",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
   }
 }

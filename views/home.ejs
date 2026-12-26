@@ -1,754 +1,281 @@
-    <!-- navBar Section -->
-     <% layout("/layouts/boilerplate") %>
+<% layout("/layouts/boilerplate") %>
 
-    <!-- ================= HERO ================= -->
+<%
+    const typeLabels = {
+        scholarship: 'Scholarship',
+        internship: 'Internship',
+        fellowship: 'Fellowship',
+        course: 'Course',
+        hackathon: 'Hackathon',
+        competition: 'Competition',
+        research: 'Research',
+        leadership: 'Leadership'
+    };
+    const typeBadges = {
+        scholarship: 'badge-accent',
+        internship: 'badge-emerald',
+        fellowship: 'badge-sky',
+        course: 'badge-neutral',
+        hackathon: 'badge-amber',
+        competition: 'badge-rose',
+        research: 'badge-sky',
+        leadership: 'badge-accent'
+    };
+%>
 
-    <section class="hero">
-
-        <div class="hero-container">
-
-
-            <div class="hero-content">
-
-                <p class="small-heading">
-                    YOUR FUTURE STARTS HERE
-                </p>
-
-
-                <h1>
-
-                    Discover
-                    <span class="gradient-text">
-                        Scholarships
-                    </span>
-
-                    That Open Doors.
-
-                </h1>
-
-
-                <p class="hero-description">
-
-                    ScholarHub helps students discover opportunities,
-                    connect with a supportive community, and take the
-                    next step toward achieving their academic goals.
-
-                </p>
-
-
-                <div class="hero-buttons">
-
-                    <a
-                        href="/posts"
-                        class="primary-btn"
-                    >
-                        Explore Opportunities →
-                    </a>
-
-
-                    <a
-                        href="#features"
-                        class="secondary-btn"
-                    >
-                        Learn More
-                    </a>
-
-                </div>
-
+<!-- ================= HERO ================= -->
+<section class="hero hero-grid-bg">
+    <div class="sh-container hero-layout">
+        <div>
+            <div class="hero-pill">
+                <span class="hero-pill-dot"></span>
+                <span><%= stats.opportunities %> verified active opportunities</span>
             </div>
 
-
-
-            <!-- HERO DASHBOARD -->
-
-            <div class="hero-visual">
-
-                <div class="dashboard-card">
-
-                    <div class="dashboard-header">
-
-                        <div class="dashboard-title">
-                            Latest Opportunities
-                        </div>
-
-                        <div class="live-badge">
-                            ● LIVE
-                        </div>
-
-                    </div>
-
-
-                    <a href="https://scholarships.gov.in/"><div class="scholarship-item">
-
-                        <div class="scholarship-top">
-
-                            <span class="scholarship-name">
-                                National Merit Scholarship
-                            </span>
-
-                            <span class="amount">
-                                ₹50K
-                            </span>
-
-                        </div>
-
-                        <p>
-                            Undergraduate • All India
-                        </p>
-
-                    </div>
-                    </a>
-
-                    <a href="https://www.aspireindiafoundation.org/aspire-leaders-program">
-                    <div class="scholarship-item">
-
-                        <div class="scholarship-top">
-
-                            <span class="scholarship-name">
-                                Future Leaders Program
-                            </span>
-
-                            <span class="amount">
-                                ₹75K
-                            </span>
-
-                        </div>
-
-                        <p>
-                            Engineering • Open to Students
-                        </p>
-
-                    </div>
-                    </a>
-
-
-                    <div class="scholarship-item">
-
-                        <div class="scholarship-top">
-
-                            <span class="scholarship-name">
-                                Tech Excellence Grant
-                            </span>
-
-                            <span class="amount">
-                                ₹1L
-                            </span>
-
-                        </div>
-
-                        <p>
-                            Technology • Undergraduate
-                        </p>
-
-                    </div>
-
-                </div>
-
-
-                <div class="floating-card">
-
-                    <div class="floating-number">
-                        10K+
-                    </div>
-
-                    <p>
-                        Students discovering
-                        opportunities
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- ================= STATS ================= -->
-
-    <section class="stats-section">
-
-        <div class="stats-container">
-
-            <div class="stat">
-                <strong>10K+</strong>
-                <span>Students</span>
-            </div>
-
-            <div class="stat">
-                <strong>500+</strong>
-                <span>Opportunities</span>
-            </div>
-
-            <div class="stat">
-                <strong>25+</strong>
-                <span>Categories</span>
-            </div>
-
-            <div class="stat">
-                <strong>100%</strong>
-                <span>Student Focused</span>
-            </div>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- ================= FEATURES ================= -->
-
-    <section
-        class="section"
-        id="features"
-    >
-
-        <div class="section-container">
-
-
-            <div class="section-heading">
-
-                <p class="small-heading">
-                    WHY SCHOLARHUB
-                </p>
-
-                <h2>
-                    Everything You Need
-                    to Move Forward
-                </h2>
-
-                <p>
-                    A simple platform designed to make discovering
-                    academic opportunities easier and more accessible.
-                </p>
-
-            </div>
-
-
-
-            <div class="feature-grid">
-
-
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        🔎
-                    </div>
-
-                    <h3>
-                        Discover Opportunities
-                    </h3>
-
-                    <p>
-                        Find scholarships, grants and educational
-                        opportunities based on your interests,
-                        education and goals.
-                    </p>
-
-                </div>
-
-
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        🎯
-                    </div>
-
-                    <h3>
-                        Find Relevant Programs
-                    </h3>
-
-                    <p>
-                        Explore opportunities across different
-                        fields, courses, states and eligibility
-                        categories.
-                    </p>
-
-                </div>
-
-
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        👥
-                    </div>
-
-                    <h3>
-                        Student Community
-                    </h3>
-
-                    <p>
-                        Connect with students, create your profile
-                        and become part of a growing academic
-                        community.
-                    </p>
-
-                </div>
-
-
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        ⚡
-                    </div>
-
-                    <h3>
-                        Save Time
-                    </h3>
-
-                    <p>
-                        Keep important opportunities in one place
-                        instead of searching through dozens of
-                        different websites.
-                    </p>
-
-                </div>
-
-
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        🛡️
-                    </div>
-
-                    <h3>
-                        Student Friendly
-                    </h3>
-
-                    <p>
-                        A clean and simple experience designed
-                        specifically for students.
-                    </p>
-
-                </div>
-
-
-                <div class="feature-card">
-
-                    <div class="feature-icon">
-                        🚀
-                    </div>
-
-                    <h3>
-                        Build Your Future
-                    </h3>
-
-                    <p>
-                        Discover opportunities that can help you
-                        develop skills, continue your education
-                        and achieve your ambitions.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- ================= HOW IT WORKS ================= -->
-
-    <section class="section">
-
-        <div class="section-container">
-
-
-            <div class="section-heading">
-
-                <p class="small-heading">
-                    HOW IT WORKS
-                </p>
-
-                <h2>
-                    Your Journey Starts in 3 Steps
-                </h2>
-
-                <p>
-                    Getting started with ScholarHub is simple.
-                </p>
-
-            </div>
-
-
-            <div class="steps">
-
-
-                <div class="step">
-
-                    <div class="step-number">
-                        01
-                    </div>
-
-                    <h3>
-                        Create Your Profile
-                    </h3>
-
-                    <p>
-                        Tell us about yourself, your interests
-                        and your academic journey.
-                    </p>
-
-                </div>
-
-
-                <div class="step">
-
-                    <div class="step-number">
-                        02
-                    </div>
-
-                    <h3>
-                        Explore Opportunities
-                    </h3>
-
-                    <p>
-                        Browse scholarships and opportunities
-                        that match your goals.
-                    </p>
-
-                </div>
-
-
-                <div class="step">
-
-                    <div class="step-number">
-                        03
-                    </div>
-
-                    <h3>
-                        Take the Next Step
-                    </h3>
-
-                    <p>
-                        Apply, learn, connect and move closer
-                        to your goals.
-                    </p>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- ================= CATEGORIES ================= -->
-
-    <section
-        class="section categories-section"
-    >
-
-        <div class="section-container">
-
-
-            <div class="section-heading">
-
-                <p class="small-heading">
-                    EXPLORE
-                </p>
-
-                <h2>
-                    Opportunities For Every Journey
-                </h2>
-
-                <p>
-                    Explore different areas and discover
-                    opportunities that match your interests.
-                </p>
-
-            </div>
-
-
-            <div class="category-grid">
-
-
-                <div class="category">
-                    <div class="category-icon">💻</div>
-
-                    <h3>
-                        Technology
-                    </h3>
-
-                    <p>
-                        Coding, AI, software and technology
-                        opportunities.
-                    </p>
-                </div>
-
-
-                <div class="category">
-                    <div class="category-icon">🔬</div>
-
-                    <h3>
-                        Science & Research
-                    </h3>
-
-                    <p>
-                        Research programs and scientific
-                        opportunities.
-                    </p>
-                </div>
-
-
-                <div class="category">
-                    <div class="category-icon">📚</div>
-
-                    <h3>
-                        Higher Education
-                    </h3>
-
-                    <p>
-                        Scholarships and educational programs.
-                    </p>
-                </div>
-
-
-                <div class="category">
-                    <div class="category-icon">🌱</div>
-
-                    <h3>
-                        Development
-                    </h3>
-
-                    <p>
-                        Programs focused on skills and growth.
-                    </p>
-                </div>
-
-
-                <div class="category">
-                    <div class="category-icon">🎨</div>
-
-                    <h3>
-                        Arts & Design
-                    </h3>
-
-                    <p>
-                        Creative opportunities for students.
-                    </p>
-                </div>
-
-
-                <div class="category">
-                    <div class="category-icon">⚙️</div>
-
-                    <h3>
-                        Engineering
-                    </h3>
-
-                    <p>
-                        Engineering programs and opportunities.
-                    </p>
-                </div>
-
-
-                <div class="category">
-                    <div class="category-icon">🏆</div>
-
-                    <h3>
-                        Competitions
-                    </h3>
-
-                    <p>
-                        Challenges, contests and competitions.
-                    </p>
-                </div>
-
-
-                <div class="category">
-                    <div class="category-icon">🌎</div>
-
-                    <h3>
-                        Global Programs
-                    </h3>
-
-                    <p>
-                        Opportunities beyond your campus.
-                    </p>
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-
-    <!-- ================= COMMUNITY ================= -->
-
-    <section class="section community-section">
-
-        <div class="section-container">
-
-
-            <div class="section-heading">
-
-                <p class="small-heading">
-                    COMMUNITY
-                </p>
-
-                <h2>
-                    Meet the ScholarHub Community
-                </h2>
-
-                <p>
-                    Discover students, explore profiles and
-                    connect with people on a similar journey.
-                </p>
-
-            </div>
-
-
-            <!-- SEARCH -->
-
-            <div class="search-box">
-
-                <span class="search-icon">
-                    ⌕
-                </span>
-
-                <input
-                    type="text"
-                    id="searchInput"
-                    placeholder="Search users..."
-                >
-
-            </div>
-
-
-            <!-- USER GRID -->
-
-            <section
-                class="user-grid"
-                id="userGrid"
-            >
-
-                <% if (typeof users !== "undefined" && users.length > 0) { %>
-
-
-                    <% for (let user of users.slice(0, 6)) { %>
-
-                        <div
-                            class="user-card"
-                            data-username="<%= user.username.toLowerCase() %>"
-                            data-name="<%= user.name.toLowerCase() %>"
-                        >
-
-                            <div class="card-top">
-
-                                <div class="avatar">
-
-                                    <%= user.username
-                                        .charAt(0)
-                                        .toUpperCase()
-                                    %>
-
-                                </div>
-
-                                <div class="online-dot"></div>
-
-                            </div>
-
-
-                            <div class="user-content">
-
-                                <h2>
-                                    <%= user.name %>
-                                </h2>
-
-                                <p class="username">
-                                    @<%= user.username %>
-                                </p>
-
-                                <p class="bio">
-                                    <%= user.bio %>
-                                </p>
-
-
-                                <a
-                                    href="/post/<%= user.id %>"
-                                    class="profile-btn"
-                                >
-                                    View Profile →
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                    <% } %>
-
-
+            <h1>
+                Find opportunities built for <span class="hero-accent">your academic path.</span>
+            </h1>
+
+            <p class="hero-sub">
+                ScholarHub matches students with scholarships, internships, fellowships, courses, and hackathons using transparent eligibility checks — and helps you track every deadline in one workspace.
+            </p>
+
+            <form action="/opportunities" method="GET" class="hero-search" role="search">
+                <input type="text" name="q" placeholder="Search scholarships, internships, hackathons..." aria-label="Search opportunities">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </form>
+
+            <div class="hero-cta-row">
+                <% if (user) { %>
+                    <a href="/dashboard" class="btn btn-primary btn-lg">Open Dashboard →</a>
+                    <a href="/opportunities" class="btn btn-secondary btn-lg">Browse All</a>
                 <% } else { %>
-
-                    <div class="empty-community">
-
-                        <h3>
-                            No community members yet
-                        </h3>
-
-                        <p>
-                            Be one of the first students
-                            to join ScholarHub.
-                        </p>
-
-                        <a
-                            href="/post/new"
-                            class="primary-btn"
-                        >
-                            Create Profile
-                        </a>
-
-                    </div>
-
+                    <a href="/home/register" class="btn btn-primary btn-lg">Create Free Profile →</a>
+                    <a href="/opportunities" class="btn btn-secondary btn-lg">Explore Opportunities</a>
                 <% } %>
-
-            </section>
-
-
-            <div
-                id="noResults"
-                class="no-results"
-            >
-
-                <h2>
-                    No users found
-                </h2>
-
-                <p>
-                    Try searching with another name
-                    or username.
-                </p>
-
             </div>
-
-
-            <div class="community-action">
-
-                <a
-                    href="/posts"
-                    class="primary-btn"
-                >
-                    View All Community Members →
-                </a>
-
-            </div>
-
         </div>
 
-    </section>
+        <div class="hero-panel">
+            <div class="hero-panel-head">
+                <div>
+                    <div style="font-weight:700;font-size:15px">Featured Opportunities</div>
+                    <div class="text-xs muted">Direct official links · Verified sources</div>
+                </div>
+                <span class="badge badge-emerald">Live Catalog</span>
+            </div>
 
+            <% if (featuredOpportunities && featuredOpportunities.length > 0) { %>
+                <% featuredOpportunities.slice(0, 4).forEach(opp => { %>
+                    <a href="/opportunities/<%= opp._id %>" class="hero-opp-item">
+                        <div style="min-width:0">
+                            <span class="badge <%= typeBadges[opp.type] || 'badge-neutral' %> mb-2" style="margin-bottom:6px"><%= typeLabels[opp.type] || opp.type %></span>
+                            <div style="font-weight:600;font-size:14px;margin-bottom:2px"><%= opp.title %></div>
+                            <div class="text-xs muted"><%= opp.provider %> · <%= opp.location || 'All India' %></div>
+                        </div>
+                        <% if (opp.amount) { %>
+                            <span class="badge badge-neutral" style="flex-shrink:0">₹<%= Number(opp.amount).toLocaleString('en-IN') %></span>
+                        <% } %>
+                    </a>
+                <% }) %>
+            <% } else { %>
+                <div class="empty-state" style="padding:28px 16px">
+                    <p style="margin:0">New verified opportunities are being loaded. Check back shortly.</p>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</section>
 
+<!-- ================= REAL DATABASE STATS ================= -->
+<section class="stats-strip">
+    <div class="sh-container stats-strip-grid">
+        <div class="stat-metric">
+            <strong data-count="<%= stats.opportunities %>"><%= stats.opportunities %></strong>
+            <span>Verified Opportunities</span>
+        </div>
+        <div class="stat-metric">
+            <strong data-count="<%= stats.students %>"><%= stats.students %></strong>
+            <span>Registered Students</span>
+        </div>
+        <div class="stat-metric">
+            <strong data-count="<%= stats.categories %>"><%= stats.categories %></strong>
+            <span>Active Categories</span>
+        </div>
+        <div class="stat-metric">
+            <strong data-count="<%= stats.applications %>"><%= stats.applications %></strong>
+            <span>Applications Tracked</span>
+        </div>
+    </div>
+</section>
 
-    
-        
+<!-- ================= FEATURED CARDS ================= -->
+<% if (featuredOpportunities && featuredOpportunities.length > 0) { %>
+<section class="section">
+    <div class="sh-container">
+        <div class="flex justify-between items-center flex-wrap gap-4 mb-6">
+            <div>
+                <span class="eyebrow">Curated Discovery</span>
+                <h2 style="font-size:clamp(1.6rem,3vw,2.1rem);margin-top:8px">Featured scholarships &amp; internships</h2>
+            </div>
+            <a href="/opportunities" class="btn btn-secondary">View all opportunities →</a>
+        </div>
 
-    
+        <div class="grid-3 reveal">
+            <% featuredOpportunities.slice(0, 6).forEach(opp => { %>
+                <article class="card card-hover opp-card">
+                    <div class="opp-card-top">
+                        <span class="badge <%= typeBadges[opp.type] || 'badge-neutral' %>"><%= typeLabels[opp.type] || opp.type %></span>
+                        <% if (opp.verified) { %>
+                            <span class="text-xs" style="color:var(--emerald);font-weight:600">✓ Verified</span>
+                        <% } %>
+                    </div>
+                    <h3><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></h3>
+                    <p class="text-xs muted" style="margin-top:-6px"><%= opp.provider %></p>
+                    <p class="opp-card-desc"><%= opp.description %></p>
+                    <div class="opp-meta">
+                        <span><%= opp.location || 'All India' %></span>
+                        <span><%= opp.deadline ? 'Due ' + new Date(opp.deadline).toLocaleDateString('en-IN') : 'Check portal dates' %></span>
+                    </div>
+                    <div class="opp-card-footer">
+                        <a href="/opportunities/<%= opp._id %>" class="btn btn-secondary btn-sm">View details</a>
+                        <a href="<%= opp.officialLink %>" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Official link ↗</a>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    </div>
+</section>
+<% } %>
+
+<!-- ================= CATEGORIES ================= -->
+<section class="section section-alt">
+    <div class="sh-container">
+        <div class="section-head center">
+            <span class="eyebrow">Explore Categories</span>
+            <h2>Opportunities across every stage</h2>
+            <p>Browse opportunities tailored to funding your degree, gaining hands-on experience, or building standout projects.</p>
+        </div>
+
+        <div class="grid-4 reveal">
+            <% [
+                { key: 'scholarship', name: 'Scholarships', desc: 'Government, corporate, and merit-cum-means funding.' },
+                { key: 'internship', name: 'Internships', desc: 'Remote, research, PSU, and open-source roles.' },
+                { key: 'fellowship', name: 'Fellowships', desc: 'Impact and leadership programs for graduates.' },
+                { key: 'hackathon', name: 'Hackathons', desc: 'National build sprints and innovation challenges.' },
+                { key: 'research', name: 'Research', desc: 'Summer lab fellowships across top institutes.' },
+                { key: 'course', name: 'Courses', desc: 'Free IIT/IISc and skill-building certifications.' },
+                { key: 'competition', name: 'Competitions', desc: 'Algorithmic, design, and academic contests.' },
+                { key: 'leadership', name: 'Leadership', desc: 'Global mentorship for first-gen student leaders.' }
+            ].forEach(cat => { %>
+                <a href="/opportunities?type=<%= cat.key %>" class="card card-hover">
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 style="font-size:16px"><%= cat.name %></h3>
+                        <span class="badge badge-neutral"><%= categoryCounts[cat.key] || 0 %></span>
+                    </div>
+                    <p class="text-sm secondary"><%= cat.desc %></p>
+                </a>
+            <% }) %>
+        </div>
+    </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="section">
+    <div class="sh-container">
+        <div class="section-head center">
+            <span class="eyebrow">How It Works</span>
+            <h2>From profile to submitted application</h2>
+            <p>Built to remove guesswork with explainable matching instead of vague lists.</p>
+        </div>
+
+        <div class="grid-3 reveal">
+            <div class="card">
+                <div class="badge badge-accent mb-3">Step 01</div>
+                <h3 style="font-size:18px;margin-bottom:8px">Build your eligibility profile</h3>
+                <p class="text-sm secondary">Add your education level, field, state, academic score, and optional financial or eligibility criteria. Sensitive fields stay strictly private.</p>
+            </div>
+            <div class="card">
+                <div class="badge badge-emerald mb-3">Step 02</div>
+                <h3 style="font-size:18px;margin-bottom:8px">Review transparent matches</h3>
+                <p class="text-sm secondary">See why each opportunity matches, which hard requirements are met, and which missing profile fields you should add before applying.</p>
+            </div>
+            <div class="card">
+                <div class="badge badge-sky mb-3">Step 03</div>
+                <h3 style="font-size:18px;margin-bottom:8px">Track deadlines &amp; collaborate</h3>
+                <p class="text-sm secondary">Bookmark opportunities, track application status from Interested to Selected, get deadline alerts, and discuss tips with peers in real time.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ================= COMMUNITY PREVIEW ================= -->
+<section class="section section-alt">
+    <div class="sh-container">
+        <div class="flex justify-between items-center flex-wrap gap-4 mb-6">
+            <div>
+                <span class="eyebrow">Student Community</span>
+                <h2 style="font-size:clamp(1.6rem,3vw,2.1rem);margin-top:8px">Learn alongside peers</h2>
+            </div>
+            <a href="/community" class="btn btn-secondary">Visit community →</a>
+        </div>
+
+        <div class="grid-3 reveal">
+            <% if (recentPosts && recentPosts.length > 0) { %>
+                <% recentPosts.forEach(post => { %>
+                    <article class="card card-hover">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="avatar avatar-sm"><%= post.authorId && post.authorId.name ? post.authorId.name.charAt(0).toUpperCase() : 'S' %></span>
+                            <div>
+                                <div style="font-weight:600;font-size:13.5px"><%= post.authorId ? post.authorId.name : 'Student' %></div>
+                                <div class="text-xs muted"><%= post.category %></div>
+                            </div>
+                        </div>
+                        <% if (post.title) { %>
+                            <h3 style="font-size:15.5px;margin-bottom:6px"><%= post.title %></h3>
+                        <% } %>
+                        <p class="text-sm secondary" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"><%= post.content %></p>
+                    </article>
+                <% }) %>
+            <% } else if (users && users.length > 0) { %>
+                <% users.slice(0, 3).forEach(member => { %>
+                    <article class="card card-hover">
+                        <div class="flex items-center gap-3 mb-3">
+                            <span class="avatar"><%= member.name.charAt(0).toUpperCase() %></span>
+                            <div>
+                                <h3 style="font-size:15.5px"><%= member.name %></h3>
+                                <p class="text-xs muted">@<%= member.username %></p>
+                            </div>
+                        </div>
+                        <p class="text-sm secondary mb-3"><%= member.bio || member.field || 'ScholarHub community member.' %></p>
+                        <a href="/students/<%= member.username %>" class="btn btn-secondary btn-sm">View profile</a>
+                    </article>
+                <% }) %>
+            <% } else { %>
+                <div class="card span-2" style="grid-column:1 / -1">
+                    <div class="flex justify-between items-center flex-wrap gap-4">
+                        <div>
+                            <h3 style="font-size:18px;margin-bottom:4px">Be among the first students in the discussion</h3>
+                            <p class="text-sm secondary">Ask scholarship questions, share study guides, or find hackathon teammates with real-time chat.</p>
+                        </div>
+                        <a href="/home/register" class="btn btn-primary">Join ScholarHub →</a>
+                    </div>
+                </div>
+            <% } %>
+        </div>
+    </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="section">
+    <div class="sh-container">
+        <div class="card" style="padding:48px 32px;text-align:center;background:linear-gradient(135deg, var(--accent-soft), var(--bg-elevated))">
+            <h2 style="font-size:clamp(1.6rem,3vw,2.3rem);margin-bottom:12px">Ready to stop missing deadlines?</h2>
+            <p class="secondary" style="max-width:520px;margin:0 auto 24px">Create your free ScholarHub account in under a minute and unlock personalized eligibility matching and application tracking.</p>
+            <div class="flex justify-between items-center flex-wrap gap-3" style="justify-content:center">
+                <a href="<%= user ? '/dashboard' : '/home/register' %>" class="btn btn-primary btn-lg"><%= user ? 'Go to Dashboard →' : 'Create Free Account →' %></a>
+                <a href="/opportunities" class="btn btn-secondary btn-lg">Explore Opportunities</a>
+            </div>
+        </div>
+    </div>
+</section>

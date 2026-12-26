@@ -1,0 +1,77 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="sh-container py-8">
+    <div class="page-header" style="padding-top:8px">
+        <div>
+            <span class="eyebrow">Application Tracker</span>
+            <h1>My Applications</h1>
+            <p class="text-sm secondary">Track every stage from Interested to Selected, with private notes and application dates.</p>
+        </div>
+        <a href="/opportunities" class="btn btn-primary btn-sm">Add Opportunity →</a>
+    </div>
+
+    <div class="tabs">
+        <a href="/applications" class="tab-link <%= !statusFilter ? 'active' : '' %>">All <span class="badge badge-neutral"><%= counts.all || 0 %></span></a>
+        <% statuses.forEach(s => { %>
+            <a href="/applications?status=<%= encodeURIComponent(s) %>" class="tab-link <%= statusFilter === s ? 'active' : '' %>"><%= s %> <span class="badge badge-neutral"><%= counts[s] || 0 %></span></a>
+        <% }) %>
+    </div>
+
+    <% if (!applications || applications.length === 0) { %>
+        <div class="empty-state">
+            <h3>No applications in this view</h3>
+            <p>Open any opportunity detail page to add it to your tracker and record notes.</p>
+            <a href="/opportunities" class="btn btn-primary">Explore Opportunities</a>
+        </div>
+    <% } else { %>
+        <div class="flex" style="flex-direction:column;gap:16px">
+            <% applications.forEach(app => { const opp = app.opportunityId; %>
+                <article class="card">
+                    <div class="flex justify-between items-center flex-wrap gap-3 mb-3">
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap mb-2">
+                                <span class="badge badge-accent"><%= opp.type %></span>
+                                <span class="badge badge-sky"><%= app.status %></span>
+                                <% if (opp.deadline) { %>
+                                    <span class="badge badge-amber">Due <%= new Date(opp.deadline).toLocaleDateString('en-IN') %></span>
+                                <% } %>
+                            </div>
+                            <h3 style="font-size:17px"><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></h3>
+                            <p class="text-xs muted"><%= opp.provider %></p>
+                        </div>
+                        <a href="<%= opp.officialLink %>" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Official Portal ↗</a>
+                    </div>
+
+                    <form method="POST" action="/applications/<%= app._id %>/update" class="form-grid" style="grid-template-columns:180px 160px 1fr auto;align-items:end">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="field">
+                            <label>Status</label>
+                            <select class="select" name="status">
+                                <% statuses.forEach(st => { %>
+                                    <option value="<%= st %>" <%= app.status === st ? 'selected' : '' %>><%= st %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Applied Date</label>
+                            <input class="input" type="date" name="appliedAt" value="<%= app.appliedAt ? new Date(app.appliedAt).toISOString().slice(0,10) : '' %>">
+                        </div>
+                        <div class="field">
+                            <label>Notes</label>
+                            <input class="input" type="text" name="notes" value="<%= app.notes || '' %>" placeholder="Documents pending, follow-up notes...">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                    </form>
+
+                    <div class="flex justify-between items-center mt-3">
+                        <span class="text-xs muted">Last updated <%= new Date(app.updatedAt).toLocaleDateString('en-IN') %></span>
+                        <form method="POST" action="/applications/<%= app._id %>/delete">
+                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--rose)">Remove</button>
+                        </form>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+    <% } %>
+</div>

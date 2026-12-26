@@ -1,93 +1,52 @@
-<footer>
-
-        <div class="footer-container">
-
-
-            <div class="footer-brand">
-
-                <div class="logo">
-                    <span>Scholar</span>Hub
-                </div>
-
-                <p>
-                    Helping students discover opportunities,
-                    build connections and move closer to
-                    their goals.
+<footer class="sh-footer">
+    <div class="sh-container">
+        <div class="sh-footer-grid">
+            <div>
+                <a href="/" class="sh-brand mb-3">
+                    <span class="sh-brand-mark" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M22 10 12 5 2 10l10 5 10-5z"/>
+                            <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+                        </svg>
+                    </span>
+                    <span>Scholar<span style="color:var(--accent)">Hub</span></span>
+                </a>
+                <p class="text-sm secondary" style="max-width:300px;line-height:1.6">
+                    Helping students discover verified scholarships, internships, fellowships, and competitions matched transparently to their eligibility.
                 </p>
-
             </div>
 
-
-            <div class="footer-column">
-
-                <h4>
-                    Platform
-                </h4>
-
-                <a href="/">
-                    Home
-                </a>
-
-                <a href="/posts">
-                    Community
-                </a>
-
-                <a href="/post/new">
-                    Create Profile
-                </a>
-
+            <div>
+                <h4>Discover</h4>
+                <a href="/opportunities">All Opportunities</a>
+                <a href="/scholarships">Scholarships</a>
+                <a href="/internships">Internships</a>
+                <a href="/opportunities?type=hackathon">Hackathons</a>
+                <a href="/opportunities?type=fellowship">Fellowships</a>
             </div>
 
-
-            <div class="footer-column">
-
-                <h4>
-                    Explore
-                </h4>
-
-                <a href="#features">
-                    Features
-                </a>
-
-                <a href="#features">
-                    Scholarships
-                </a>
-
-                <a href="#features">
-                    Opportunities
-                </a>
-
+            <div>
+                <h4>Platform</h4>
+                <a href="/dashboard">Student Dashboard</a>
+                <a href="/profile">Eligibility Profile</a>
+                <a href="/saved">Saved Opportunities</a>
+                <a href="/applications">Application Tracker</a>
+                <a href="/community">Community &amp; Chat</a>
             </div>
 
-
-            <div class="footer-column">
-
-                <h4>
-                    Community
-                </h4>
-
-                <a href="/posts">
-                    Students
-                </a>
-
-                <a href="/post/new">
-                    Join ScholarHub
-                </a>
-
-                <a href="/posts">
-                    Explore Profiles
-                </a>
-
+            <div>
+                <h4>Resources</h4>
+                <a href="/home/register">Create Account</a>
+                <a href="/home/login">Log in</a>
+                <a href="/terms">Terms &amp; Conditions</a>
+                <a href="/privacy">Privacy Policy</a>
+                <a href="/health">System Status</a>
             </div>
-
         </div>
 
-
-        <div class="copyright">
-
-            © <%= new Date().getFullYear() %>
-            ScholarHub. Built for students and opportunities.
-
+        <div class="sh-footer-bottom">
+            <span>© <%= new Date().getFullYear() %> ScholarHub · Built by Mohit Kashyap</span>
+            <span>Always confirm final eligibility and deadlines on official provider portals.</span>
         </div>
-
-    </footer>
+    </div>
+</footer>

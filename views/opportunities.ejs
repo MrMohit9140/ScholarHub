@@ -1,78 +1,129 @@
-  <!-- navBar Section -->
-     <% layout("/layouts/boilerplate") %>
+<% layout("/layouts/boilerplate") %>
 
-<body>
+<%
+    const typeLabels = {
+        scholarship: 'Scholarship', internship: 'Internship', fellowship: 'Fellowship',
+        course: 'Course', hackathon: 'Hackathon', competition: 'Competition',
+        research: 'Research', leadership: 'Leadership'
+    };
+%>
 
-<h1>Recommended Opportunities</h1>
-
-<% if (results.length === 0) { %>
-
-    <p>
-        No opportunities found.
-    </p>
-
-<% } %>
-
-
-<% results.forEach(item => { %>
-
-    <div>
-
-        <h2>
-            <%= item.opportunity.title %>
-        </h2>
-
-        <p>
-            <%= item.opportunity.provider %>
-        </p>
-
-        <h3>
-            ⭐ <%= item.score %>% Match
-        </h3>
-
-
-        <h4>
-            Why this matches you:
-        </h4>
-
-        <ul>
-
-            <% item.reasons.forEach(reason => { %>
-
-                <li>
-                    <%= reason %>
-                </li>
-
-            <% }) %>
-
-        </ul>
-
-
-        <p>
-            Deadline:
-
-            <%= item.opportunity.deadline
-                ? new Date(
-                    item.opportunity.deadline
-                  ).toLocaleDateString()
-                : "Not specified"
-            %>
-        </p>
-
-
-        <a
-            href="<%= item.opportunity.officialLink %>"
-            target="_blank"
-        >
-            Apply / Official Website
-        </a>
-
-        <hr>
-
+<div class="sh-container py-8">
+    <div class="page-header" style="padding-top:8px">
+        <div>
+            <span class="eyebrow">Discovery Engine</span>
+            <h1><%= filters.type ? typeLabels[filters.type] + 's' : 'All Verified Opportunities' %></h1>
+            <p class="text-sm secondary">Showing <strong><%= total %></strong> curated and verified opportunities<% if (hasProfile) { %>, ranked with transparent eligibility checks for your profile<% } %>.</p>
+        </div>
+        <% if (!hasProfile) { %>
+            <a href="<%= user ? '/profile' : '/home/register' %>" class="btn btn-primary btn-sm">Complete profile for match scores →</a>
+        <% } %>
     </div>
 
-<% }) %>
+    <!-- Filter Toolbar -->
+    <form method="GET" action="/opportunities" class="card mb-6" style="padding:18px">
+        <div class="form-grid" style="grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end">
+            <div class="field">
+                <label for="q">Search</label>
+                <input class="input" id="q" name="q" value="<%= filters.q %>" placeholder="Title, provider, field, or tag...">
+            </div>
+            <div class="field">
+                <label for="type">Category</label>
+                <select class="select" id="type" name="type">
+                    <option value="">All types</option>
+                    <% Object.keys(typeLabels).forEach(k => { %>
+                        <option value="<%= k %>" <%= filters.type === k ? 'selected' : '' %>><%= typeLabels[k] %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="field">
+                <label for="level">Education Level</label>
+                <select class="select" id="level" name="level">
+                    <option value="">Any level</option>
+                    <% ['School', 'Class 11-12', 'Diploma', 'Undergraduate', 'Postgraduate', 'PhD'].forEach(lvl => { %>
+                        <option value="<%= lvl %>" <%= filters.level === lvl ? 'selected' : '' %>><%= lvl %></option>
+                    <% }) %>
+                </select>
+            </div>
+            <div class="field">
+                <label for="sort">Sort by</label>
+                <select class="select" id="sort" name="sort">
+                    <option value="match" <%= filters.sort === 'match' ? 'selected' : '' %>>Best match</option>
+                    <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Recently added</option>
+                    <option value="deadline" <%= filters.sort === 'deadline' ? 'selected' : '' %>>Upcoming deadline</option>
+                    <option value="amount" <%= filters.sort === 'amount' ? 'selected' : '' %>>Highest amount</option>
+                </select>
+            </div>
+            <div class="flex gap-2">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="/opportunities" class="btn btn-secondary">Reset</a>
+            </div>
+        </div>
+    </form>
 
-</body>
+    <% if (results.length === 0) { %>
+        <div class="empty-state">
+            <h3>No opportunities match those filters</h3>
+            <p>Try clearing your search term or selecting a broader category.</p>
+            <a href="/opportunities" class="btn btn-primary">Show all opportunities</a>
+        </div>
+    <% } else { %>
+        <div class="grid-3">
+            <% results.forEach(item => { const opp = item.opportunity; const m = item.match; %>
+                <article class="card card-hover opp-card">
+                    <div class="opp-card-top">
+                        <div class="flex gap-2 items-center flex-wrap">
+                            <span class="badge badge-accent"><%= typeLabels[opp.type] || opp.type %></span>
+                            <% if (opp.isExpired) { %><span class="badge badge-rose">Expired</span><% } %>
+                        </div>
+                        <button type="button" class="save-toggle <%= item.isSaved ? 'saved' : '' %>" data-save-opp="<%= opp._id %>" aria-label="Save opportunity" aria-pressed="<%= item.isSaved %>">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="<%= item.isSaved ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                        </button>
+                    </div>
 
-</html>
+                    <h3><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></h3>
+                    <p class="text-xs muted" style="margin-top:-6px"><%= opp.provider %></p>
+                    <p class="opp-card-desc"><%= opp.description %></p>
+
+                    <% if (m) { %>
+                        <div>
+                            <div class="match-bar-wrap mb-2">
+                                <div class="match-bar"><div class="match-bar-fill" style="width:<%= m.score %>%"></div></div>
+                                <span class="text-xs" style="font-weight:700"><%= m.score %>%</span>
+                            </div>
+                            <% const stClass = m.eligibilityStatus === 'likely_eligible' ? 'badge-emerald' : (m.eligibilityStatus === 'not_eligible' ? 'badge-rose' : 'badge-amber'); %>
+                            <span class="badge <%= stClass %>"><%= m.eligibilityLabel %></span>
+                            <% if (m.missingInfo && m.missingInfo.length > 0) { %>
+                                <p class="text-xs muted mt-2">Add <%= m.missingInfo.slice(0, 2).join(', ') %> to verify eligibility.</p>
+                            <% } %>
+                        </div>
+                    <% } %>
+
+                    <div class="opp-meta">
+                        <span><%= opp.location || 'All India' %></span>
+                        <span><%= opp.deadline ? 'Due ' + new Date(opp.deadline).toLocaleDateString('en-IN') : 'Check portal' %></span>
+                        <% if (item.applicationStatus) { %><span class="badge badge-sky"><%= item.applicationStatus %></span><% } %>
+                    </div>
+
+                    <div class="opp-card-footer">
+                        <a href="/opportunities/<%= opp._id %>" class="btn btn-secondary btn-sm">View details</a>
+                        <a href="<%= opp.officialLink %>" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">Official ↗</a>
+                    </div>
+                </article>
+            <% }) %>
+        </div>
+
+        <% if (totalPages > 1) { %>
+            <nav class="pagination" aria-label="Pagination">
+                <% const qBase = `q=${encodeURIComponent(filters.q)}&type=${encodeURIComponent(filters.type)}&level=${encodeURIComponent(filters.level)}&sort=${encodeURIComponent(filters.sort)}`; %>
+                <% if (page > 1) { %>
+                    <a href="/opportunities?<%= qBase %>&page=<%= page - 1 %>" class="btn btn-secondary btn-sm">← Prev</a>
+                <% } %>
+                <span class="text-sm secondary">Page <strong><%= page %></strong> of <%= totalPages %></span>
+                <% if (page < totalPages) { %>
+                    <a href="/opportunities?<%= qBase %>&page=<%= page + 1 %>" class="btn btn-secondary btn-sm">Next →</a>
+                <% } %>
+            </nav>
+        <% } %>
+    <% } %>
+</div>

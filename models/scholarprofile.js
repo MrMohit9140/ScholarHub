@@ -14,20 +14,17 @@ const studentProfileSchema = new mongoose.Schema(
 
             gender: {
                 type: String,
-                enum: [
-                    "Male",
-                    "Female",
-                    "Other",
-                    "Prefer not to say"
-                ]
+                enum: ["Male", "Female", "Other", "Prefer not to say", ""],
+                default: ""
             },
 
-            state: String,
-            district: String,
+            state: { type: String, trim: true, default: "" },
+            district: { type: String, trim: true, default: "" },
 
             nationality: {
                 type: String,
-                default: "Indian"
+                default: "Indian",
+                trim: true
             },
 
             disability: {
@@ -50,17 +47,19 @@ const studentProfileSchema = new mongoose.Schema(
                     "Diploma",
                     "Undergraduate",
                     "Postgraduate",
-                    "PhD"
-                ]
+                    "PhD",
+                    ""
+                ],
+                default: ""
             },
 
-            course: String,
+            course: { type: String, trim: true, default: "" },
 
-            field: String,
+            field: { type: String, trim: true, default: "" },
 
-            specialization: String,
+            specialization: { type: String, trim: true, default: "" },
 
-            institution: String,
+            institution: { type: String, trim: true, default: "" },
 
             institutionType: {
                 type: String,
@@ -68,13 +67,15 @@ const studentProfileSchema = new mongoose.Schema(
                     "Government",
                     "Private",
                     "Government Aided",
-                    "Other"
-                ]
+                    "Other",
+                    ""
+                ],
+                default: ""
             },
 
-            year: Number,
+            year: { type: Number, min: 1, max: 10 },
 
-            academicYear: String,
+            academicYear: { type: String, trim: true, default: "" },
 
             percentage: {
                 type: Number,
@@ -90,7 +91,7 @@ const studentProfileSchema = new mongoose.Schema(
         },
 
         financial: {
-            incomeRange: String,
+            incomeRange: { type: String, trim: true, default: "" },
 
             incomeAmount: {
                 type: Number,
@@ -113,8 +114,10 @@ const studentProfileSchema = new mongoose.Schema(
                     "SC",
                     "ST",
                     "Other",
-                    "Prefer not to say"
-                ]
+                    "Prefer not to say",
+                    ""
+                ],
+                default: ""
             },
 
             firstGenerationStudent: {
@@ -145,18 +148,24 @@ const studentProfileSchema = new mongoose.Schema(
             ruralStudent: {
                 type: Boolean,
                 default: false
+            },
+
+            hosteller: {
+                type: Boolean,
+                default: false
             }
         },
 
-        interests: [String]
+        interests: {
+            type: [String],
+            default: []
+        }
     },
-
     {
         timestamps: true
     }
 );
 
-module.exports = mongoose.model(
-    "StudentProfile",
-    studentProfileSchema
-);
+studentProfileSchema.index({ "education.level": 1, "personal.state": 1 });
+
+module.exports = mongoose.model("StudentProfile", studentProfileSchema);

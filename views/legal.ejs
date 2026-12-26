@@ -1,0 +1,22 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="sh-container py-8" style="max-width:780px">
+    <div class="card" style="padding:36px">
+        <span class="eyebrow mb-2">ScholarHub Legal</span>
+        <h1 style="font-size:2rem;margin-bottom:16px"><%= kind === 'privacy' ? 'Privacy Policy' : 'Terms & Conditions' %></h1>
+        <% if (kind === 'privacy') { %>
+            <p class="secondary mb-4">ScholarHub collects only the information needed to match students with relevant educational opportunities, manage applications, and support community features.</p>
+            <h3 class="mb-2">Sensitive Eligibility Information</h3>
+            <p class="text-sm secondary mb-4">Annual family income, category, disability, minority, orphan, and date-of-birth fields are completely optional, stored privately in MongoDB, and never shown publicly on your community profile.</p>
+            <h3 class="mb-2">Security &amp; Sessions</h3>
+            <p class="text-sm secondary mb-4">Passwords are hashed with bcrypt. Sessions use HttpOnly cookies with SameSite protection. You may update your community visibility and notification preferences anytime from Settings.</p>
+        <% } else { %>
+            <p class="secondary mb-4">By using ScholarHub, you agree to use the platform respectfully and verify final eligibility criteria and deadlines directly on official provider websites.</p>
+            <h3 class="mb-2">Community Guidelines</h3>
+            <p class="text-sm secondary mb-4">Spam, harassment, misleading scholarship scams, and sharing private data of other students are prohibited. Reported content may be hidden or removed by administrators.</p>
+            <h3 class="mb-2">Opportunity Information</h3>
+            <p class="text-sm secondary mb-4">ScholarHub aggregates curated and RSS-discovered listings with source attribution. Match percentages are informational estimates — always confirm requirements on the official portal before applying.</p>
+        <% } %>
+        <a href="/" class="btn btn-secondary btn-sm">← Back to Home</a>
+    </div>
+</div>

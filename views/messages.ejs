@@ -1,0 +1,138 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="sh-container-wide py-6">
+    <div id="chatApp" class="chat-layout" data-user-id="<%= user.id %>" data-active-id="<%= activeConversationId %>">
+        <!-- Sidebar -->
+        <aside class="chat-sidebar">
+            <div class="chat-sidebar-head">
+                <h1 style="font-size:18px">Messages</h1>
+                <div class="flex gap-2">
+                    <button type="button" class="btn btn-secondary btn-sm" data-modal-open="newDmModal" title="New direct message">DM</button>
+                    <button type="button" class="btn btn-primary btn-sm" data-modal-open="newGroupModal" title="Create group">+ Group</button>
+                </div>
+            </div>
+
+            <div class="chat-list">
+                <% if (!conversations || conversations.length === 0) { %>
+                    <div style="padding:24px 12px;text-align:center" class="text-sm muted">
+                        No conversations yet. Click <strong>DM</strong> or <strong>+ Group</strong> to start chatting!
+                    </div>
+                <% } else { %>
+                    <% conversations.forEach(c => { %>
+                        <a href="/messages?c=<%= c._id %>" class="chat-item <%= c._id.toString() === activeConversationId ? 'active' : '' %>" data-conv-id="<%= c._id %>">
+                            <span class="avatar avatar-sm"><%= c.displayTitle.charAt(0).toUpperCase() %></span>
+                            <div class="chat-item-body">
+                                <div class="chat-item-title">
+                                    <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><%= c.displayTitle %></span>
+                                    <% if (c.type === 'direct' && c.otherUser) { %>
+                                        <span class="presence-dot <%= c.otherOnline ? 'online' : '' %>" data-presence-user="<%= c.otherUser._id %>"></span>
+                                    <% } %>
+                                </div>
+                                <div class="flex justify-between items-center gap-2">
+                                    <span class="chat-item-preview"><%= c.lastMessageText || (c.type === 'group' ? 'Group created' : 'No messages yet') %></span>
+                                    <span class="badge badge-rose unread-badge" style="font-size:10px;padding:1px 6px;display:<%= c.unreadCount > 0 ? 'inline-flex' : 'none' %>"><%= c.unreadCount %></span>
+                                </div>
+                            </div>
+                        </a>
+                    <% }) %>
+                <% } %>
+            </div>
+        </aside>
+
+        <!-- Chat Panel -->
+        <section class="chat-main">
+            <% if (!activeConversationId) { %>
+                <div class="empty-state" style="margin:auto;border:none;background:transparent">
+                    <h2>Your private &amp; group inbox</h2>
+                    <p>Start a 1-on-1 message with any student or create a study / hackathon group. Messages are persisted securely in MongoDB.</p>
+                    <button type="button" class="btn btn-primary" data-modal-open="newDmModal">Start a Conversation</button>
+                </div>
+            <% } else { %>
+                <div class="chat-header">
+                    <div>
+                        <div id="chatHeaderTitle" style="font-weight:700;font-size:15.5px">Conversation</div>
+                        <div id="chatHeaderStatus" class="text-xs muted">Loading...</div>
+                    </div>
+                    <button type="button" id="loadMoreMsgs" class="btn btn-secondary btn-sm" style="display:none">Load older</button>
+                </div>
+
+                <div id="chatMessages" class="chat-messages">
+                    <div class="text-sm muted" style="margin:auto">Loading message history...</div>
+                </div>
+
+                <div id="typingIndicator" class="text-xs muted" style="padding:2px 20px;min-height:18px;background:var(--bg)"></div>
+
+                <form id="chatForm" class="chat-composer">
+                    <input type="text" id="chatInput" class="input" placeholder="Write a message..." maxlength="4000" autocomplete="off">
+                    <button type="submit" class="btn btn-primary">Send</button>
+                </form>
+            <% } %>
+        </section>
+    </div>
+</div>
+
+<!-- New Direct Message Modal -->
+<div id="newDmModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+        <div class="flex justify-between items-center mb-4">
+            <h3 style="font-size:18px">Start Direct Message</h3>
+            <button type="button" data-modal-close style="background:none;border:none;font-size:22px;cursor:pointer">&times;</button>
+        </div>
+        <div style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:8px">
+            <% if (!students || students.length === 0) { %>
+                <p class="text-sm muted">No other students available yet.</p>
+            <% } else { %>
+                <% students.forEach(s => { %>
+                    <form method="POST" action="/messages/direct/<%= s._id %>" class="flex justify-between items-center" style="padding:10px;border:1px solid var(--border);border-radius:10px">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div>
+                            <div style="font-weight:600;font-size:14px"><%= s.name %></div>
+                            <div class="text-xs muted">@<%= s.username %><%= s.field ? ' · ' + s.field : '' %></div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm">Chat</button>
+                    </form>
+                <% }) %>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<!-- New Group Modal -->
+<div id="newGroupModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+        <div class="flex justify-between items-center mb-4">
+            <h3 style="font-size:18px">Create Study Group</h3>
+            <button type="button" data-modal-close style="background:none;border:none;font-size:22px;cursor:pointer">&times;</button>
+        </div>
+        <form method="POST" action="/messages/group" style="display:flex;flex-direction:column;gap:14px">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="field">
+                <label for="groupName">Group Name</label>
+                <input class="input" id="groupName" name="name" placeholder="e.g. SIH 2026 Team" required>
+            </div>
+            <div class="field">
+                <label for="groupDesc">Description (optional)</label>
+                <input class="input" id="groupDesc" name="description" placeholder="Short goal or topic">
+            </div>
+            <div class="field">
+                <label>Select Members</label>
+                <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;border:1px solid var(--border);border-radius:10px">
+                    <% if (!students || students.length === 0) { %>
+                        <span class="text-xs muted">Invite another student to form a group.</span>
+                    <% } else { %>
+                        <% students.forEach(s => { %>
+                            <label class="checkbox-row">
+                                <input type="checkbox" name="members" value="<%= s._id %>">
+                                <span><%= s.name %> <span class="text-xs muted">@<%= s.username %></span></span>
+                            </label>
+                        <% }) %>
+                    <% } %>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Create Group</button>
+        </form>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/chat.js"></script>

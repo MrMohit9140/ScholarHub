@@ -1,0 +1,172 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="sh-container py-8">
+    <a href="/opportunities" class="text-sm muted" style="display:inline-flex;align-items:center;gap:6px;margin-bottom:18px">← Back to opportunities</a>
+
+    <div class="app-shell" style="grid-template-columns:minmax(0,1fr) 340px;padding-top:0">
+        <!-- Main Content -->
+        <div class="flex" style="flex-direction:column;gap:20px">
+            <article class="card" style="padding:28px">
+                <div class="flex justify-between items-center flex-wrap gap-2 mb-3">
+                    <div class="flex gap-2 items-center flex-wrap">
+                        <span class="badge badge-accent"><%= opportunity.type %></span>
+                        <% if (opportunity.verified) { %><span class="badge badge-emerald">✓ Verified Source</span><% } %>
+                        <% if (opportunity.isExpired) { %><span class="badge badge-rose">Deadline Passed</span><% } %>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" data-save-opp="<%= opportunity._id %>" aria-pressed="<%= isSaved %>">
+                        <span data-save-label><%= isSaved ? 'Saved' : 'Save' %></span>
+                    </button>
+                </div>
+
+                <h1 style="font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:8px"><%= opportunity.title %></h1>
+                <p class="secondary mb-4" style="font-weight:500"><%= opportunity.provider %> · <%= opportunity.location || 'All India' %></p>
+
+                <p style="line-height:1.7;color:var(--text-secondary)" class="mb-6"><%= opportunity.description %></p>
+
+                <div class="grid-3 mb-6">
+                    <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
+                        <div class="text-xs muted">Benefit</div>
+                        <strong class="text-sm"><%= opportunity.benefitSummary || (opportunity.amount ? '₹' + Number(opportunity.amount).toLocaleString('en-IN') : 'See official portal') %></strong>
+                    </div>
+                    <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
+                        <div class="text-xs muted">Deadline</div>
+                        <strong class="text-sm"><%= opportunity.deadline ? new Date(opportunity.deadline).toLocaleDateString('en-IN') : 'Verify on official portal' %></strong>
+                    </div>
+                    <div style="padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg)">
+                        <div class="text-xs muted">Income Cap</div>
+                        <strong class="text-sm"><%= opportunity.maxIncome ? '₹' + Number(opportunity.maxIncome).toLocaleString('en-IN') + '/yr' : 'No stated cap' %></strong>
+                    </div>
+                </div>
+
+                <% if (opportunity.eligibilitySummary) { %>
+                    <h2 style="font-size:17px;margin-bottom:8px">Eligibility Overview</h2>
+                    <p class="text-sm secondary mb-5"><%= opportunity.eligibilitySummary %></p>
+                <% } %>
+
+                <div class="grid-2 mb-5">
+                    <div>
+                        <h3 class="text-sm" style="margin-bottom:8px">Education Levels</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <% (opportunity.educationLevels && opportunity.educationLevels.length ? opportunity.educationLevels : ['All']).forEach(el => { %>
+                                <span class="badge badge-neutral"><%= el %></span>
+                            <% }) %>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-sm" style="margin-bottom:8px">Fields</h3>
+                        <div class="flex flex-wrap gap-2">
+                            <% (opportunity.fields && opportunity.fields.length ? opportunity.fields : ['All Fields']).forEach(f => { %>
+                                <span class="badge badge-neutral"><%= f %></span>
+                            <% }) %>
+                        </div>
+                    </div>
+                </div>
+
+                <% if (opportunity.requiredDocuments && opportunity.requiredDocuments.length > 0) { %>
+                    <h2 style="font-size:17px;margin-bottom:8px">Typically Required Documents</h2>
+                    <ul class="text-sm secondary" style="padding-left:20px;line-height:1.8">
+                        <% opportunity.requiredDocuments.forEach(doc => { %>
+                            <li><%= doc %></li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+
+                <div class="divider"></div>
+                <div class="flex justify-between items-center flex-wrap gap-3">
+                    <div class="text-xs muted">
+                        Source: <strong><%= opportunity.source || 'Curated' %></strong>
+                        <% if (opportunity.lastCheckedAt) { %> · Checked <%= new Date(opportunity.lastCheckedAt).toLocaleDateString('en-IN') %><% } %>
+                    </div>
+                    <a href="<%= opportunity.officialLink %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-lg">Apply on Official Portal ↗</a>
+                </div>
+            </article>
+
+            <% if (related && related.length > 0) { %>
+                <section>
+                    <h2 style="font-size:18px;margin-bottom:14px">Similar Opportunities</h2>
+                    <div class="grid-3">
+                        <% related.forEach(rel => { %>
+                            <a href="/opportunities/<%= rel._id %>" class="card card-hover">
+                                <span class="badge badge-neutral mb-2"><%= rel.type %></span>
+                                <h3 style="font-size:14.5px;margin-bottom:4px"><%= rel.title %></h3>
+                                <p class="text-xs muted"><%= rel.provider %></p>
+                            </a>
+                        <% }) %>
+                    </div>
+                </section>
+            <% } %>
+        </div>
+
+        <!-- Right Rail: Match Breakdown + Application Tracker -->
+        <aside class="flex" style="flex-direction:column;gap:20px">
+            <div class="card">
+                <h2 style="font-size:17px;margin-bottom:10px">Your Eligibility Match</h2>
+                <% if (match) { %>
+                    <div class="flex justify-between items-center mb-2">
+                        <strong style="font-size:28px;color:var(--accent)"><%= match.score %>%</strong>
+                        <% const stClass = match.eligibilityStatus === 'likely_eligible' ? 'badge-emerald' : (match.eligibilityStatus === 'not_eligible' ? 'badge-rose' : 'badge-amber'); %>
+                        <span class="badge <%= stClass %>"><%= match.eligibilityLabel %></span>
+                    </div>
+                    <div class="progress-track mb-4"><div class="progress-fill" style="width:<%= match.score %>%"></div></div>
+
+                    <% if (match.reasons && match.reasons.length > 0) { %>
+                        <h3 class="text-xs muted" style="text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Why it matches</h3>
+                        <ul class="text-sm secondary mb-4" style="padding-left:18px;line-height:1.65">
+                            <% match.reasons.forEach(r => { %><li><%= r %></li><% }) %>
+                        </ul>
+                    <% } %>
+
+                    <% if (match.failedRequirements && match.failedRequirements.length > 0) { %>
+                        <h3 class="text-xs" style="color:var(--rose);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px">Not met</h3>
+                        <ul class="text-sm mb-4" style="color:var(--rose);padding-left:18px;line-height:1.65">
+                            <% match.failedRequirements.forEach(r => { %><li><%= r %></li><% }) %>
+                        </ul>
+                    <% } %>
+
+                    <% if (match.missingInfo && match.missingInfo.length > 0) { %>
+                        <div class="alert alert-warning text-xs" style="flex-direction:column;gap:6px;margin-bottom:0">
+                            <strong>Missing profile info:</strong>
+                            <span><%= match.missingInfo.join(', ') %>.</span>
+                            <a href="/profile" style="text-decoration:underline;font-weight:600">Complete profile →</a>
+                        </div>
+                    <% } %>
+                <% } else { %>
+                    <p class="text-sm secondary mb-4">Sign in and complete your student profile to see a detailed eligibility breakdown.</p>
+                    <a href="<%= user ? '/profile' : '/home/login' %>" class="btn btn-primary btn-block btn-sm"><%= user ? 'Complete Profile' : 'Sign in to Match' %></a>
+                <% } %>
+            </div>
+
+            <% if (user) { %>
+                <div class="card">
+                    <h2 style="font-size:17px;margin-bottom:12px">Track Application</h2>
+                    <form method="POST" action="/applications" style="display:flex;flex-direction:column;gap:12px">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <input type="hidden" name="opportunityId" value="<%= opportunity._id %>">
+                        <input type="hidden" name="redirectTo" value="/opportunities/<%= opportunity._id %>">
+
+                        <div class="field">
+                            <label for="status">Status</label>
+                            <select class="select" id="status" name="status">
+                                <% ['Interested', 'Planning', 'Applied', 'Under Review', 'Shortlisted', 'Selected', 'Rejected', 'Withdrawn'].forEach(st => { %>
+                                    <option value="<%= st %>" <%= application && application.status === st ? 'selected' : '' %>><%= st %></option>
+                                <% }) %>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="appliedAt">Application Date (optional)</label>
+                            <input class="input" type="date" id="appliedAt" name="appliedAt" value="<%= application && application.appliedAt ? new Date(application.appliedAt).toISOString().slice(0,10) : '' %>">
+                        </div>
+
+                        <div class="field">
+                            <label for="notes">Private Notes</label>
+                            <textarea class="textarea" id="notes" name="notes" style="min-height:76px" placeholder="Documents needed, reminder notes..."><%= application ? application.notes : '' %></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block"><%= application ? 'Update Progress' : 'Add to Tracker' %></button>
+                    </form>
+                </div>
+            <% } %>
+        </aside>
+    </div>
+</div>

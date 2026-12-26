@@ -1,291 +1,194 @@
 <% layout("/layouts/boilerplate") %>
 
-<main class="community-page">
-
-    <!-- PAGE HEADER -->
-    <section class="community-header">
-
-        <div class="header-content">
-
-            <span class="eyebrow">
-                SCHOLARHUB COMMUNITY
-            </span>
-
-            <h1>
-                Discover Your
-                <span>Community.</span>
-            </h1>
-
-            <p>
-                Meet students, explore their interests, and connect
-                with people on similar learning journeys.
-            </p>
-
-        </div>
-
-        <!-- SEARCH -->
-        <div class="community-search">
-
-            <span>⌕</span>
-
-            <input
-                type="text"
-                id="searchInput"
-                placeholder="Search students, skills or interests..."
-            >
-
-        </div>
-
-    </section>
-
-
-    <!-- COMMUNITY STATS -->
-
-    <section class="community-stats">
-
-        <div class="stat-card">
-            <div class="stat-icon">👥</div>
-            <div>
-                <strong><%= users.length %>+</strong>
-                <span>Students</span>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">🎓</div>
-            <div>
-                <strong>10+</strong>
-                <span>Study Fields</span>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">🚀</div>
-            <div>
-                <strong>50+</strong>
-                <span>Opportunities</span>
-            </div>
-        </div>
-
-        <div class="stat-card">
-            <div class="stat-icon">🤝</div>
-            <div>
-                <strong>Growing</strong>
-                <span>Community</span>
-            </div>
-        </div>
-
-    </section>
-
-
-    <!-- SECTION TITLE -->
-
-    <div class="section-title">
-
+<div class="sh-container py-8">
+    <div class="page-header" style="padding-top:8px">
         <div>
-            <span class="eyebrow">
-                STUDENTS
-            </span>
-
-            <h2>
-                People you may want to know
-            </h2>
+            <span class="eyebrow">Student Network</span>
+            <h1>ScholarHub Community</h1>
+            <p class="text-sm secondary"><strong><%= stats.students %></strong> students · <strong><%= stats.posts %></strong> discussions · <strong><%= stats.opportunities %></strong> verified opportunities</p>
         </div>
-
-        <span class="student-count">
-            <%= users.length %> students
-        </span>
-
+        <div class="flex gap-2">
+            <% if (user) { %>
+                <a href="/messages" class="btn btn-primary btn-sm">Open Messages →</a>
+            <% } else { %>
+                <a href="/home/register" class="btn btn-primary btn-sm">Join Community →</a>
+            <% } %>
+        </div>
     </div>
 
+    <div class="tabs">
+        <a href="/community?tab=feed" class="tab-link <%= tab === 'feed' ? 'active' : '' %>">Discussions</a>
+        <a href="/community?tab=students" class="tab-link <%= tab === 'students' ? 'active' : '' %>">Student Directory</a>
+    </div>
 
-    <!-- COMMUNITY CARDS -->
+    <% if (tab === 'students') { %>
+        <div class="card mb-5" style="padding:16px">
+            <input type="text" id="studentSearchInput" class="input" placeholder="Search students by name, username, field, or interest...">
+        </div>
 
-    <section class="community-grid" id="communityGrid">
-
-        <% for (let user of users) { %>
-
-            <article
-                class="student-card"
-                data-search="
-                    <%= user.name %>
-                    <%= user.username %>
-                    <%= user.field %>
-                    <%= user.bio %>
-                    <%= user.interests ? user.interests.join(' ') : '' %>
-                "
-            >
-
-                <!-- CARD TOP -->
-
-                <div class="card-top">
-
-                    <div class="avatar">
-
-                        <%= user.name
-                            .charAt(0)
-                            .toUpperCase() %>
-
-                    </div>
-
-                    <span class="active-badge">
-                        <span></span>
-                        Active
-                    </span>
-
-                </div>
-
-
-                <!-- CARD CONTENT -->
-
-                <div class="card-body">
-
-                    <div class="student-name">
-
-                        <div>
-
-                            <h3>
-                                <%= user.name %>
-                            </h3>
-
-                            <p>
-                                @<%= user.username %>
-                            </p>
-
+        <div class="grid-3">
+            <% users.forEach(member => { %>
+                <article class="card card-hover student-card" data-search="<%= member.name %> <%= member.username %> <%= member.field %> <%= member.bio %> <%= (member.interests || []).join(' ') %>">
+                    <div class="flex items-center gap-3 mb-3">
+                        <span class="avatar"><%= member.name.charAt(0).toUpperCase() %></span>
+                        <div style="min-width:0">
+                            <h3 style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= member.name %></h3>
+                            <p class="text-xs muted">@<%= member.username %></p>
                         </div>
-
-                        <span class="verified">
-                            ✓
-                        </span>
-
                     </div>
-
-
-                    <!-- FIELD -->
-
-                    <div class="study-field">
-
-                        <span>🎓</span>
-
-                        <div>
-                            <small>STUDYING</small>
-
-                            <strong>
-                                <%= user.field %>
-                            </strong>
+                    <% if (member.field) { %><div class="badge badge-accent mb-2"><%= member.field %></div><% } %>
+                    <p class="text-sm secondary mb-3"><%= member.bio || member.institution || 'ScholarHub student member.' %></p>
+                    <% if (member.interests && member.interests.length > 0) { %>
+                        <div class="flex flex-wrap gap-2 mb-3">
+                            <% member.interests.slice(0, 4).forEach(tag => { %><span class="badge badge-neutral"><%= tag %></span><% }) %>
                         </div>
-
+                    <% } %>
+                    <div class="flex gap-2">
+                        <a href="/students/<%= member.username %>" class="btn btn-secondary btn-sm">Profile</a>
+                        <% if (user && user.id !== member.id) { %>
+                            <form method="POST" action="/messages/direct/<%= member.id %>">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="btn btn-primary btn-sm">Message</button>
+                            </form>
+                        <% } %>
                     </div>
+                </article>
+            <% }) %>
+        </div>
 
+        <div id="noStudentResults" class="empty-state mt-4" style="display:none">
+            <h3>No students found</h3>
+            <p>Try searching by another name, field, or interest.</p>
+        </div>
+    <% } else { %>
+        <div class="app-shell" style="grid-template-columns:minmax(0,1fr) 290px;padding-top:0">
+            <div class="flex" style="flex-direction:column;gap:18px">
+                <% if (user) { %>
+                    <form method="POST" action="/community/posts" class="card" style="display:flex;flex-direction:column;gap:12px">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <div class="form-grid" style="grid-template-columns:1fr 170px">
+                            <input class="input" name="title" placeholder="Title (optional)" maxlength="180">
+                            <select class="select" name="category">
+                                <% categories.forEach(cat => { %><option value="<%= cat %>"><%= cat %></option><% }) %>
+                            </select>
+                        </div>
+                        <textarea class="textarea" name="content" placeholder="Ask about a scholarship, share a resource, or find hackathon teammates..." required style="min-height:84px"></textarea>
+                        <div class="flex justify-between items-center flex-wrap gap-3">
+                            <input class="input" name="tags" placeholder="Tags (comma separated, e.g. NSP, GSoC)" style="max-width:280px">
+                            <button type="submit" class="btn btn-primary">Publish Post</button>
+                        </div>
+                    </form>
+                <% } %>
 
-                    <!-- BIO -->
+                <% if (!posts || posts.length === 0) { %>
+                    <div class="empty-state">
+                        <h3>No discussions yet</h3>
+                        <p>Start the conversation by sharing a scholarship tip, question, or win.</p>
+                    </div>
+                <% } else { %>
+                    <% posts.forEach(post => { %>
+                        <article class="card">
+                            <div class="flex justify-between items-center gap-3 mb-3">
+                                <div class="flex items-center gap-3">
+                                    <span class="avatar avatar-sm"><%= post.authorId && post.authorId.name ? post.authorId.name.charAt(0).toUpperCase() : 'S' %></span>
+                                    <div>
+                                        <% if (post.authorId) { %>
+                                            <a href="/students/<%= post.authorId.username %>" style="font-weight:600;font-size:14px"><%= post.authorId.name %></a>
+                                            <div class="text-xs muted">@<%= post.authorId.username %> · <%= new Date(post.createdAt).toLocaleDateString('en-IN') %></div>
+                                        <% } else { %>
+                                            <strong class="text-sm">Student</strong>
+                                        <% } %>
+                                    </div>
+                                </div>
+                                <span class="badge badge-accent"><%= post.category %></span>
+                            </div>
 
-                    <p class="student-bio">
-                        <%= user.bio %>
-                    </p>
+                            <% if (post.title) { %><h3 style="font-size:17px;margin-bottom:6px"><%= post.title %></h3><% } %>
+                            <p class="text-sm secondary" style="white-space:pre-line;line-height:1.65"><%= post.content %></p>
 
-
-                    <!-- INTERESTS -->
-
-                    <% if (user.interests && user.interests.length) { %>
-
-                        <div class="interest-list">
-
-                            <% user.interests.slice(0, 4).forEach((interest) => { %>
-
-                                <span>
-                                    <%= interest %>
-                                </span>
-
-                            <% }); %>
-
-                            <% if (user.interests.length > 4) { %>
-
-                                <span>
-                                    +<%= user.interests.length - 4 %>
-                                </span>
-
+                            <% if (post.tags && post.tags.length > 0) { %>
+                                <div class="flex flex-wrap gap-2 mt-3">
+                                    <% post.tags.forEach(t => { %><span class="badge badge-neutral">#<%= t %></span><% }) %>
+                                </div>
                             <% } %>
 
-                        </div>
+                            <div class="flex justify-between items-center flex-wrap gap-2 mt-4" style="padding-top:12px;border-top:1px solid var(--border)">
+                                <div class="flex gap-2">
+                                    <button type="button" class="btn btn-sm <%= post.likedByMe ? 'btn-primary' : 'btn-secondary' %>" data-like-post="<%= post._id %>">
+                                        Like (<span data-like-count><%= post.likeCount %></span>)
+                                    </button>
+                                    <span class="btn btn-ghost btn-sm" style="cursor:default"><%= post.comments.length %> comments</span>
+                                </div>
+                                <div class="flex gap-2">
+                                    <% if (user) { %>
+                                        <button type="button" class="btn btn-ghost btn-sm" data-report-type="post" data-report-id="<%= post._id %>">Report</button>
+                                    <% } %>
+                                    <% if (user && post.authorId && (user.id === post.authorId._id.toString() || user.role === 'admin')) { %>
+                                        <form method="POST" action="/community/posts/<%= post._id %>/delete">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--rose)">Delete</button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                            </div>
 
-                    <% } %>
+                            <!-- Comments -->
+                            <% if (post.comments.length > 0 || user) { %>
+                                <div class="mt-4" style="padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
+                                    <% post.comments.forEach(c => { %>
+                                        <div style="padding:6px 0;border-bottom:1px solid var(--border)">
+                                            <strong class="text-xs"><%= c.authorId ? c.authorId.name : 'Student' %></strong>
+                                            <p class="text-sm secondary"><%= c.content %></p>
+                                        </div>
+                                    <% }) %>
+                                    <% if (user) { %>
+                                        <form method="POST" action="/community/posts/<%= post._id %>/comments" class="flex gap-2 mt-3">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                            <input class="input" name="content" placeholder="Write a comment..." required style="padding:7px 10px">
+                                            <button type="submit" class="btn btn-secondary btn-sm">Reply</button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                            <% } %>
+                        </article>
+                    <% }) %>
+                <% } %>
+            </div>
 
-
-                    <!-- ACTIVITY -->
-
-                    <div class="activity-row">
-
-                        <div>
-                            <strong>
-                                <%= user.posts || 0 %>
-                            </strong>
-                            <span>Posts</span>
-                        </div>
-
-                        <div>
-                            <strong>
-                                <%= user.followers || 0 %>
-                            </strong>
-                            <span>Followers</span>
-                        </div>
-
-                        <div>
-                            <strong>
-                                <%= user.following || 0 %>
-                            </strong>
-                            <span>Following</span>
-                        </div>
-
-                    </div>
-
-
-                    <!-- ACTION -->
-
-                    <a
-                        href="/post/<%= user.id %>"
-                        class="profile-btn"
-                    >
-
-                        View Profile
-
-                        <span>
-                            →
-                        </span>
-
-                    </a>
-
+            <aside class="card">
+                <h3 style="font-size:15px;margin-bottom:12px">Filter by Category</h3>
+                <div class="sidebar-nav">
+                    <a href="/community?tab=feed" class="<%= !category ? 'active' : '' %>">All Categories</a>
+                    <% categories.forEach(cat => { %>
+                        <a href="/community?tab=feed&category=<%= encodeURIComponent(cat) %>" class="<%= category === cat ? 'active' : '' %>"><%= cat %></a>
+                    <% }) %>
                 </div>
-
-            </article>
-
-        <% } %>
-
-    </section>
-
-
-    <!-- EMPTY SEARCH RESULT -->
-
-    <div
-        id="noResults"
-        class="no-results"
-        style="display: none;"
-    >
-
-        <div>
-            🔎
+            </aside>
         </div>
+    <% } %>
+</div>
 
-        <h3>
-            No students found
-        </h3>
-
-        <p>
-            Try searching for another name, field or interest.
-        </p>
-
+<!-- Report Modal -->
+<div id="reportModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+        <div class="flex justify-between items-center mb-4">
+            <h3 style="font-size:18px">Report Content</h3>
+            <button type="button" data-modal-close style="background:none;border:none;font-size:22px;cursor:pointer">&times;</button>
+        </div>
+        <form method="POST" action="/reports" style="display:flex;flex-direction:column;gap:14px">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" id="reportTargetType" name="targetType" value="post">
+            <input type="hidden" id="reportTargetId" name="targetId" value="">
+            <div class="field">
+                <label for="reportReason">Reason</label>
+                <textarea class="textarea" id="reportReason" name="reason" placeholder="Briefly describe why this violates community guidelines..." required></textarea>
+            </div>
+            <div class="flex justify-between gap-2">
+                <button type="button" class="btn btn-secondary" data-modal-close>Cancel</button>
+                <button type="submit" class="btn btn-danger">Submit Report</button>
+            </div>
+        </form>
     </div>
+</div>
 
-</main>
 <script src="/js/community.js"></script>
-

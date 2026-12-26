@@ -1,309 +1,72 @@
+<% layout("/layouts/boilerplate") %>
 
-    <!-- navBar Section -->
-     <% layout("/layouts/boilerplate") %>
+<section class="auth-shell">
+    <aside class="auth-aside">
+        <div>
+            <span class="eyebrow mb-3">Welcome Back</span>
+            <h1 style="font-size:2.5rem;margin:10px 0 14px">Pick up where your applications left off.</h1>
+            <p class="secondary" style="font-size:16px;max-width:420px">Track deadlines, review explainable eligibility matches, and stay connected with your student community.</p>
+        </div>
 
-
-    <!-- ================= PAGE ================= -->
-
-    <main class="page">
-
-
-        <!-- ================= LEFT PANEL ================= -->
-
-        <section class="intro-panel">
-
-            <div class="intro-content">
-
-
-                <!-- BRAND -->
-
-                <div class="brand-badge">
-                    ✦ ScholarHub
-                </div>
-
-
-                <!-- HEADING -->
-
-                <h1>
-                    Welcome
-                    <span>back.</span>
-                </h1>
-
-
-                <p class="intro-text">
-
-                    Continue your journey with ScholarHub.
-                    Discover opportunities, connect with students,
-                    and make your next step count.
-
-                </p>
-
-
-                <!-- BENEFITS -->
-
-                <div class="benefits">
-
-
-                    <div class="benefit">
-
-                        <div class="benefit-icon">
-                            🎓
-                        </div>
-
-                        <div>
-
-                            <h3>
-                                Discover Opportunities
-                            </h3>
-
-                            <p>
-                                Find scholarships, internships,
-                                programs and more.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="benefit">
-
-                        <div class="benefit-icon">
-                            🚀
-                        </div>
-
-                        <div>
-
-                            <h3>
-                                Keep Growing
-                            </h3>
-
-                            <p>
-                                Stay connected with opportunities
-                                that match your journey.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                    <div class="benefit">
-
-                        <div class="benefit-icon">
-                            🤝
-                        </div>
-
-                        <div>
-
-                            <h3>
-                                Be Part of the Community
-                            </h3>
-
-                            <p>
-                                Connect and learn with students
-                                from different backgrounds.
-                            </p>
-
-                        </div>
-
-                    </div>
-
-
-                </div>
-
-
-                <!-- QUOTE -->
-
-                <div class="quote-card">
-
-                    <span class="quote-mark">
-                        “
-                    </span>
-
-                    <p>
-                        Every opportunity starts with taking
-                        the first step.
-                    </p>
-
-                    <small>
-                        — ScholarHub
-                    </small>
-
-                </div>
-
-
+        <div class="flex" style="flex-direction:column;gap:16px;max-width:420px">
+            <div class="card" style="padding:16px">
+                <div style="font-weight:600;margin-bottom:4px">Transparent Eligibility Matching</div>
+                <p class="text-sm secondary">See hard requirements, preferences, and missing profile fields before applying.</p>
             </div>
+            <div class="card" style="padding:16px">
+                <div style="font-weight:600;margin-bottom:4px">Unified Application Tracker</div>
+                <p class="text-sm secondary">Save opportunities and manage notes from Interested to Selected.</p>
+            </div>
+        </div>
+    </aside>
 
-        </section>
+    <div class="auth-main">
+        <div class="auth-card">
+            <span class="eyebrow">Log in</span>
+            <h2 style="font-size:1.65rem;margin:6px 0 6px">Sign in to ScholarHub</h2>
+            <p class="text-sm muted mb-6">Enter your email and password to access your dashboard.</p>
 
+            <% if (typeof registered !== 'undefined' && registered) { %>
+                <div class="alert alert-success">Account created successfully! Please sign in below.</div>
+            <% } %>
+            <% if (typeof resetDone !== 'undefined' && resetDone) { %>
+                <div class="alert alert-success">Password updated! Sign in with your new password.</div>
+            <% } %>
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert alert-error"><%= error %></div>
+            <% } %>
 
+            <form method="POST" action="/home/login" style="display:flex;flex-direction:column;gap:16px">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
-        <!-- ================= LOGIN PANEL ================= -->
-
-        <section class="form-panel">
-
-
-            <div class="form-container">
-
-
-                <!-- FORM HEADING -->
-
-                <div class="form-heading">
-
-                    <p class="form-label">
-                        WELCOME BACK
-                    </p>
-
-                    <h2>
-                        Login to ScholarHub
-                    </h2>
-
-                    <p>
-                        Enter your details to continue.
-                    </p>
-
+                <div class="field">
+                    <label for="email">Email Address</label>
+                    <input class="input" type="email" id="email" name="email" value="<%= (formData && formData.email) || '' %>" placeholder="you@example.com" autocomplete="email" required>
                 </div>
 
-
-
-                <!-- ================= LOGIN FORM ================= -->
-
-                <form
-                    method="POST"
-                    action="/home/login"
-                    id="loginForm"
-                >
-
-
-                    <!-- EMAIL -->
-
-                    <div class="form-group">
-
-                        <label for="email">
-                            Email Address
-                            <span>*</span>
-                        </label>
-
-                        <input
-                            type="email"
-                            id="email"
-                            name="email"
-                            placeholder="you@example.com"
-                            autocomplete="email"
-                            required
-                        >
-
+                <div class="field">
+                    <div class="flex justify-between items-center">
+                        <label for="password">Password</label>
+                        <a href="/home/forgot-password" class="text-xs" style="color:var(--accent);font-weight:600">Forgot password?</a>
                     </div>
-
-
-
-                    <!-- PASSWORD -->
-
-                    <div class="form-group">
-
-                        <div class="label-row">
-
-                            <label for="password">
-                                Password
-                                <span>*</span>
-                            </label>
-
-                            <a
-                                href="/home/forgot-password"
-                                class="forgot-password"
-                            >
-                                Forgot password?
-                            </a>
-
-                        </div>
-
-
-                        <div class="password-wrapper">
-
-                            <input
-                                type="password"
-                                id="password"
-                                name="password"
-                                placeholder="Enter your password"
-                                autocomplete="current-password"
-                                required
-                            >
-
-                            <button
-                                type="button"
-                                class="password-toggle"
-                                id="togglePassword"
-                                aria-label="Show password"
-                            >
-                                Show
-                            </button>
-
-                        </div>
-
+                    <div class="pw-wrap">
+                        <input class="input" type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+                        <button type="button" class="pw-toggle" data-pw-toggle="password" aria-label="Show password">Show</button>
                     </div>
+                </div>
 
+                <label class="checkbox-row">
+                    <input type="checkbox" name="remember">
+                    <span>Keep me signed in for 30 days</span>
+                </label>
 
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Sign in →</button>
+            </form>
 
-                    <!-- REMEMBER ME -->
-
-                    <label class="remember-me">
-
-                        <input
-                            type="checkbox"
-                            name="remember"
-                        >
-
-                        <span>
-                            Keep me signed in
-                        </span>
-
-                    </label>
-
-
-
-                    <!-- LOGIN BUTTON -->
-
-                    <button
-                        type="submit"
-                        class="submit-btn"
-                    >
-
-                        <span>
-                            Login to ScholarHub
-                        </span>
-
-                        <span class="arrow">
-                            →
-                        </span>
-
-                    </button>
-
-
-
-                    <!-- REGISTER LINK -->
-
-                    <p class="form-footer">
-
-                        Don't have an account?
-
-                        <a href="/home/register">
-                            Create an account
-                        </a>
-
-                    </p>
-
-
-                </form>
-
-
-            </div>
-
-        </section>
-
-
-    </main>
-
-
-
-   
+            <p class="text-sm secondary mt-6" style="text-align:center">
+                New to ScholarHub?
+                <a href="/home/register" style="color:var(--accent);font-weight:600">Create an account</a>
+            </p>
+        </div>
+    </div>
+</section>

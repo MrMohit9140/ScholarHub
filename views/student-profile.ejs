@@ -1,0 +1,55 @@
+<% layout("/layouts/boilerplate") %>
+
+<div class="sh-container py-8" style="max-width:860px">
+    <div class="card mb-6">
+        <div class="flex justify-between items-center flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <span class="avatar avatar-lg"><%= student.name.charAt(0).toUpperCase() %></span>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 style="font-size:1.75rem"><%= student.name %></h1>
+                        <% if (student.role === 'admin') { %><span class="badge badge-accent">Admin</span><% } %>
+                    </div>
+                    <p class="text-sm muted">@<%= student.username %><%= student.field ? ' · ' + student.field : '' %></p>
+                    <% if (student.institution) { %><p class="text-xs muted"><%= student.institution %></p><% } %>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <% if (isOwner) { %>
+                    <a href="/profile" class="btn btn-secondary btn-sm">Edit Profile</a>
+                <% } else if (user) { %>
+                    <form method="POST" action="/messages/direct/<%= student.id %>">
+                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                        <button type="submit" class="btn btn-primary btn-sm">Message</button>
+                    </form>
+                <% } %>
+            </div>
+        </div>
+        <% if (student.bio) { %>
+            <p class="secondary mt-4"><%= student.bio %></p>
+        <% } %>
+        <% if (student.interests && student.interests.length > 0) { %>
+            <div class="flex flex-wrap gap-2 mt-4">
+                <% student.interests.forEach(tag => { %><span class="badge badge-neutral"><%= tag %></span><% }) %>
+            </div>
+        <% } %>
+    </div>
+
+    <h2 style="font-size:18px" class="mb-4">Recent Community Posts</h2>
+    <% if (posts && posts.length > 0) { %>
+        <div class="flex" style="flex-direction:column;gap:14px">
+            <% posts.forEach(post => { %>
+                <article class="card">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="badge badge-accent"><%= post.category %></span>
+                        <span class="text-xs muted"><%= new Date(post.createdAt).toLocaleDateString('en-IN') %></span>
+                    </div>
+                    <% if (post.title) { %><h3 style="font-size:16px;margin-bottom:6px"><%= post.title %></h3><% } %>
+                    <p class="text-sm secondary" style="white-space:pre-line"><%= post.content %></p>
+                </article>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="empty-state"><p>No community posts yet.</p></div>
+    <% } %>
+</div>

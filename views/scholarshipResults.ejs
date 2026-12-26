@@ -1,127 +1,52 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="results-page">
-
-    <div class="results-header">
-
-        <p class="eyebrow">
-            SCHOLARSHIP FINDER
-        </p>
-
-        <h1>
-            Scholarships For You
-        </h1>
-
-        <p>
-            Based on the information in your student profile,
-            we found these opportunities.
-        </p>
-
-        <a href="/scholarships">
-            Edit My Profile
-        </a>
-
+<div class="sh-container py-8">
+    <div class="page-header" style="padding-top:8px">
+        <div>
+            <span class="eyebrow">Scholarship Finder</span>
+            <h1>Your Scholarship Matches</h1>
+            <p class="text-sm secondary">Ranked transparently against your student profile. Always confirm final dates and documents on the official portal.</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="/scholarships?edit=1" class="btn btn-secondary btn-sm">Edit Finder Inputs</a>
+            <a href="/profile" class="btn btn-primary btn-sm">Full Profile</a>
+        </div>
     </div>
 
-
-    <% if (scholarships.length === 0) { %>
-
-        <div class="no-results">
-
-            <h2>No matching scholarships found</h2>
-
-            <p>
-                We couldn't find a scholarship matching your
-                current profile.
-            </p>
-
-            <a href="/scholarships">
-                Update Profile
-            </a>
-
+    <% if (!results || results.length === 0) { %>
+        <div class="empty-state">
+            <h3>No active scholarships found</h3>
+            <p>Check back soon or browse all opportunity categories.</p>
+            <a href="/opportunities" class="btn btn-primary">Explore Opportunities</a>
         </div>
-
     <% } else { %>
-
-
-        <div class="scholarship-grid">
-
-            <% scholarships.forEach(scholarship => { %>
-
-                <div class="scholarship-card">
-
-                    <div class="card-top">
-
-                        <span class="provider">
-                            <%= scholarship.provider %>
-                        </span>
-
-                        <span class="match">
-                            ✓ Eligible
-                        </span>
-
+        <div class="grid-3">
+            <% results.forEach(item => { const opp = item.opportunity; const m = item.match; %>
+                <article class="card card-hover opp-card">
+                    <div class="opp-card-top">
+                        <% const stClass = m.eligibilityStatus === 'likely_eligible' ? 'badge-emerald' : (m.eligibilityStatus === 'not_eligible' ? 'badge-rose' : 'badge-amber'); %>
+                        <span class="badge <%= stClass %>"><%= m.eligibilityLabel %></span>
+                        <button type="button" class="save-toggle <%= item.isSaved ? 'saved' : '' %>" data-save-opp="<%= opp._id %>" aria-label="Save scholarship" aria-pressed="<%= item.isSaved %>">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="<%= item.isSaved ? 'currentColor' : 'none' %>" stroke="currentColor" stroke-width="2"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                        </button>
                     </div>
-
-
-                    <h2>
-                        <%= scholarship.name %>
-                    </h2>
-
-
-                    <p class="description">
-                        <%= scholarship.description %>
-                    </p>
-
-
-                    <div class="eligibility">
-
-                        <div>
-                            <span>Income Limit</span>
-                            <strong>
-                                ₹<%= scholarship.maxIncome.toLocaleString("en-IN") %>
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>Minimum Percentage</span>
-                            <strong>
-                                <%= scholarship.minPercentage %>%
-                            </strong>
-                        </div>
-
+                    <h3><a href="/opportunities/<%= opp._id %>"><%= opp.title %></a></h3>
+                    <p class="text-xs muted" style="margin-top:-6px"><%= opp.provider %></p>
+                    <p class="opp-card-desc"><%= opp.description %></p>
+                    <div class="match-bar-wrap">
+                        <div class="match-bar"><div class="match-bar-fill" style="width:<%= m.score %>%"></div></div>
+                        <span class="text-xs" style="font-weight:700"><%= m.score %>%</span>
                     </div>
-
-
-                    <div class="deadline">
-
-                        <span>Application Deadline</span>
-
-                        <strong>
-                            <%= scholarship.deadline
-                                ? new Date(scholarship.deadline)
-                                    .toLocaleDateString("en-IN")
-                                : "Check official website"
-                            %>
-                        </strong>
-
+                    <div class="opp-meta">
+                        <span>Income: <%= opp.maxIncome != null ? '≤ ₹' + Number(opp.maxIncome).toLocaleString('en-IN') : 'No cap' %></span>
+                        <span>Min: <%= opp.minPercentage ? opp.minPercentage + '%' : 'Any' %></span>
                     </div>
-
-
-                    <a
-                        href="<%= scholarship.officialLink %>"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="apply-btn"
-                    >
-                        View Official Scholarship →
-                    </a>
-
-                </div>
-
+                    <div class="opp-card-footer">
+                        <a href="/opportunities/<%= opp._id %>" class="btn btn-secondary btn-sm">Why this matches</a>
+                        <a href="<%= opp.officialLink %>" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Official ↗</a>
+                    </div>
+                </article>
             <% }) %>
-
         </div>
-
     <% } %>
-
 </div>
